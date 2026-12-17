@@ -411,7 +411,7 @@ export function Monster({
   kind: MonsterKind
   mood?: 'idle' | 'hit' | 'attack' | 'down'
 }) {
-  const motion = mood === 'hit' ? 'shake' : mood === 'attack' ? 'lunge' : mood === 'down' ? 'monster-down' : 'bob'
+  const motion = mood === 'hit' ? 'hit-slam' : mood === 'attack' ? 'lunge' : mood === 'down' ? 'monster-down' : 'bob'
   return (
     <div className={`relative h-full w-full ${motion}`}>
       <svg viewBox="0 0 200 200" className="h-full w-full overflow-visible" aria-hidden="true">
@@ -419,7 +419,7 @@ export function Monster({
         {DRAW[kind](mood === 'down')}
       </svg>
       {mood === 'hit' && (
-        <svg viewBox="0 0 40 40" className="dizzy absolute -top-1 right-0 h-10 w-10" aria-hidden="true">
+        <svg viewBox="0 0 40 40" className="dizzy absolute -top-3 right-0 h-14 w-14" aria-hidden="true">
           <path d="M20 4 l3 8 h8 l-6 5 2 8-7-5-7 5 2-8-6-5 h8 z" fill="#ffd447" stroke="#4a3428" strokeWidth="1.4" />
         </svg>
       )}

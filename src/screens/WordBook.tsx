@@ -68,8 +68,8 @@ export function WordBook() {
           const count = save.words[word.en] ?? 0
           return (
             <button key={word.en} type="button" className="card-pop p-3 text-center" onClick={() => setCurrent(word)} data-testid={`book-${word.en}`}>
-              <WordArt word={word.en} className="mx-auto h-24 w-24" />
-              <p className="text-2xl font-black">{word.en}</p>
+              <WordArt word={word.en} className="mx-auto h-32 w-32" />
+              <p className="text-3xl font-black">{word.en}</p>
               <p className="font-display text-xl">{word.zh}</p>
               <p className="text-sm font-bold">Level {word.level}</p>
               <div className="mt-1 flex justify-center">
@@ -125,9 +125,9 @@ function Practice({ word, onClose }: { word: Word; onClose: () => void }) {
 
   return (
     <Modal title={word.zh} onClose={onClose}>
-      <WordArt word={word.en} className="mx-auto h-36 w-36" />
+      <WordArt word={word.en} className="mx-auto h-44 w-44" />
       <div className="my-3">
-        <PhonicsWord chunks={word.chunks} pulse={pulse} />
+        <PhonicsWord chunks={word.chunks} pulse={pulse} huge />
       </div>
       <p className="mb-3 text-center text-sm font-bold">Level {word.level}</p>
       <Stars n={wordStars(save.words[word.en] ?? 0)} />

@@ -2,7 +2,7 @@ import { useEffect, useReducer, useRef, useState } from 'react'
 import { Monster, Owl, Wizard } from '../art/Characters'
 import { Scenery } from '../art/Scenery'
 import { WordArt } from '../art/WordArt'
-import { AttackVisual, Confetti, SparkleField, SpellVisual } from '../components/Fx'
+import { AttackVisual, Bonk, Confetti, ImpactBurst, SparkleField, SpellVisual } from '../components/Fx'
 import { Btn, Hearts, MicIcon, Modal, PhonicsWord, Stars } from '../components/Ui'
 import { nextStage, stageById, worldByLevel, type Stage } from '../data/stages'
 import { WORD_MAP, wordsFor } from '../data/words'
@@ -313,10 +313,12 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
         <section className="relative mx-3 min-h-[240px] overflow-hidden rounded-[32px] border-[3px] border-[#4a3428] bg-white/25 lg:mx-0 lg:h-full lg:min-h-0">
           <Scenery level={stage.level} />
           {(state.phase === 'casting' || state.phase === 'monster-hit') && <SpellVisual kind={spell} />}
+          {state.phase === 'monster-hit' && <ImpactBurst />}
           {state.phase === 'monster-attack' && <AttackVisual kind={stage.attack} />}
+          {state.phase === 'hero-hurt' && <Bonk />}
           {state.phase === 'casting' && (
-            <div className="pointer-events-none absolute inset-x-0 top-4 z-20 text-center" data-testid="spell-banner">
-              <p className="spell-title font-display text-5xl">言出法随！</p>
+            <div className="pointer-events-none absolute inset-x-0 top-2 z-20 text-center" data-testid="spell-banner">
+              <p className="spell-title font-display text-6xl sm:text-7xl">言出法随！</p>
               <p className="font-black">{SPELL_NAME[spell]}</p>
             </div>
           )}
@@ -326,7 +328,7 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
             </div>
             <div className="grid grid-cols-2 items-end">
               <div>
-                <div className={`mx-auto h-32 w-32 sm:h-40 sm:w-40 ${wizardClass}`}>
+                <div className={`mx-auto h-40 w-40 sm:h-52 sm:w-52 ${wizardClass}`}>
                   <Wizard mood={wizardMood} />
                 </div>
                 <p className="text-center font-display text-2xl">小星</p>
@@ -337,7 +339,7 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
                     <span key={index} className={index < state.monsterHp ? 'pip pip-on' : 'pip'} />
                   ))}
                 </div>
-                <div className={`mx-auto h-32 w-32 sm:h-40 sm:w-40 ${stage.boss ? 'scale-110' : ''}`}>
+                <div className={`mx-auto h-40 w-40 sm:h-52 sm:w-52 ${stage.boss ? 'scale-110' : ''}`}>
                   <Monster kind={stage.monster} mood={monsterMood} />
                 </div>
                 <p className="text-center font-display text-2xl">{stage.monsterName}</p>
@@ -361,7 +363,7 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
             {[0, 1, 2].map((index) => (
               <div key={index} className={index < state.orbs ? 'orb orb-on' : 'orb'} data-testid="orb" data-filled={index < state.orbs ? 'yes' : 'no'}>
                 {index < state.orbs && state.combo[index] ? (
-                  <WordArt word={state.combo[index]} className="h-12 w-12" />
+                  <WordArt word={state.combo[index]} className="h-16 w-16" />
                 ) : (
                   <span className="text-2xl text-[#d9c7a4]">✦</span>
                 )}
@@ -372,12 +374,12 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
 
           {word ? (
             <>
-              <div className="relative grid h-24 w-24 place-items-center">
+              <div className="relative grid h-36 w-36 place-items-center">
                 <TimerRing pct={save.settings.parentAssist || save.settings.timerSec === 0 || stuck ? null : timerPct} />
-                <WordArt word={word.en} className="relative h-20 w-20" />
+                <WordArt word={word.en} className="relative h-32 w-32" />
               </div>
-              <PhonicsWord chunks={word.chunks} pulse={pulse} testId="battle-word" compact />
-              <p className="font-display text-2xl">{word.zh}</p>
+              <PhonicsWord chunks={word.chunks} pulse={pulse} testId="battle-word" huge />
+              <p className="font-display text-4xl">{word.zh}</p>
             </>
           ) : null}
 

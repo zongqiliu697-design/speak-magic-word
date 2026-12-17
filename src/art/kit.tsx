@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 
 export const INK = '#4a3428'
 
@@ -10,9 +10,19 @@ export const ink = {
 }
 
 export function Svg({ bg, children }: { bg: string; children: ReactNode }) {
+  const fill = `card-${useId().replace(/:/g, '')}`
   return (
     <svg viewBox="0 0 120 120" className="h-full w-full" aria-hidden="true">
-      <rect width="120" height="120" rx="28" fill={bg} />
+      <defs>
+        <radialGradient id={fill} cx="32%" cy="18%" r="85%">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="26%" stopColor={bg} />
+          <stop offset="100%" stopColor={bg} />
+        </radialGradient>
+      </defs>
+      <rect width="120" height="120" rx="28" fill={`url(#${fill})`} />
+      <ellipse cx="44" cy="24" rx="36" ry="14" fill="#fff" opacity="0.5" />
+      <rect x="3.5" y="3.5" width="113" height="113" rx="25" fill="none" stroke="#fff" strokeOpacity="0.7" strokeWidth="3" />
       {children}
     </svg>
   )
@@ -148,6 +158,7 @@ export function Creature({
       <ellipse cx="60" cy={bodyY} rx={bodyRx} ry={bodyRy} fill={fur} {...ink} />
       <ellipse cx="60" cy={bodyY + 5} rx={bodyRx * 0.55} ry={bodyRy * 0.5} fill={belly} />
       <circle cx="60" cy={headY} r={headR} fill={fur} {...ink} />
+      <ellipse cx={60 - headR * 0.32} cy={headY - headR * 0.38} rx={headR * 0.32} ry={headR * 0.18} fill="#fff" opacity="0.6" />
       {under}
       <Eyes y={headY + 1} r={eye} />
       <Mouth y={headY + 14} kind={mouth} />

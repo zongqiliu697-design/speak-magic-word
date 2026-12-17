@@ -124,17 +124,29 @@ export function PhonicsWord({
   pulse,
   testId,
   compact = false,
+  huge = false,
 }: {
   chunks: string[]
   pulse: number | null
   testId?: string
   compact?: boolean
+  huge?: boolean
 }) {
   const text = chunks.join('')
   const big = text.length >= 8
-  const wordSize = compact ? (big ? 'text-4xl' : 'text-5xl') : big ? 'text-4xl sm:text-5xl' : 'text-6xl sm:text-7xl'
+  const wordSize = huge
+    ? big
+      ? 'text-5xl sm:text-7xl'
+      : 'text-7xl sm:text-8xl'
+    : compact
+      ? big
+        ? 'text-4xl'
+        : 'text-5xl'
+      : big
+        ? 'text-5xl sm:text-6xl'
+        : 'text-6xl sm:text-7xl'
   return (
-    <div className={`flex flex-col items-center ${compact ? 'gap-2' : 'gap-3'}`}>
+    <div className={`flex flex-col items-center ${huge ? 'gap-3' : compact ? 'gap-2' : 'gap-3'}`}>
       <div
         className={`flex max-w-full flex-nowrap justify-center font-black leading-none ${wordSize}`}
         data-testid={testId}
@@ -150,7 +162,7 @@ export function PhonicsWord({
         {chunks.map((chunk, index) => (
           <span
             key={`chip-${chunk}-${index}`}
-            className={`rounded-full font-bold text-white ${compact ? 'px-2 py-0.5 text-base' : 'px-3 py-1 text-lg'}`}
+            className={`rounded-full font-bold text-white ${huge ? 'px-4 py-1 text-2xl' : compact ? 'px-2 py-0.5 text-base' : 'px-3 py-1 text-lg'}`}
             style={{ background: COLORS[index % COLORS.length] }}
           >
             {chunk}

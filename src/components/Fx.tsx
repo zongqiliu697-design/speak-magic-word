@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, type CSSProperties } from 'react'
 import type { AttackKind } from '../data/stages'
 import type { spellKind } from '../lib/battle'
 
@@ -44,11 +44,29 @@ export function SpellVisual({ kind }: { kind: ReturnType<typeof spellKind> }) {
   if (kind === 'fire') return <div className="fireball" data-testid="spell-fire" />
   return (
     <div className="pointer-events-none absolute inset-0" data-testid="spell-stars">
-      {Array.from({ length: 8 }, (_, index) => (
-        <span key={index} className="star-fall" style={{ left: `${18 + index * 8}%`, animationDelay: `${index * 0.06}s` }} />
+      {Array.from({ length: 14 }, (_, index) => (
+        <span key={index} className="star-fall" style={{ left: `${8 + (index % 7) * 12}%`, animationDelay: `${(index % 7) * 0.07}s` }} />
       ))}
     </div>
   )
+}
+
+export function ImpactBurst() {
+  return (
+    <div className="pointer-events-none absolute inset-0 z-30" data-testid="hit-burst">
+      <div className="hit-flash" />
+      <div className="hit-ring" />
+      <div className="hit-ring hit-ring-2" />
+      {Array.from({ length: 8 }, (_, index) => (
+        <span key={index} className="hit-star" style={{ '--i': index } as CSSProperties} />
+      ))}
+      <p className="hit-pow font-display">砰！</p>
+    </div>
+  )
+}
+
+export function Bonk() {
+  return <p className="bonk font-display" data-testid="hero-bonk">哎呀！</p>
 }
 
 export function AttackVisual({ kind }: { kind: AttackKind }) {

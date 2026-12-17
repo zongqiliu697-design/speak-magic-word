@@ -24,7 +24,7 @@ export const ICONS: Record<string, ComponentType> = {
 export function WordArt({ word, className = '' }: { word: string; className?: string }) {
   const Icon = ICONS[word] ?? Fallback
   return (
-    <div className={className}>
+    <div className={`word-art ${className}`}>
       <Icon />
     </div>
   )
