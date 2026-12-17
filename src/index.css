@@ -381,7 +381,7 @@ input:focus-visible {
 .fan-cast,
 .ribbon {
   transform-box: fill-box;
-  transform-origin: 50% 100%;
+  transform-origin: 50% 68%;
 }
 
 .fan-idle {
