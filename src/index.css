@@ -221,13 +221,55 @@ input:focus-visible {
   animation: fall 0.95s ease-in forwards;
 }
 
-.attack-piece {
+.volley {
   position: absolute;
-  top: 34%;
-  width: 78px;
-  height: 78px;
-  border-width: 4px;
-  animation: fly-left 0.9s ease-in forwards;
+  width: 84px;
+  height: 84px;
+  animation: volley 0.82s ease-in forwards;
+}
+
+.wind-sweep {
+  position: absolute;
+  top: 18%;
+  left: 4%;
+  height: 58%;
+  width: 0;
+  overflow: visible;
+  animation: beam 0.75s ease-out forwards;
+}
+
+.feather-fly {
+  position: absolute;
+  left: 8%;
+  width: 36px;
+  height: 56px;
+  animation: fly-right 0.9s ease-in forwards;
+}
+
+.lantern-fly {
+  position: absolute;
+  left: 10%;
+  height: auto;
+  filter: drop-shadow(0 0 10px #ffb347);
+  animation: fly-right 0.95s ease-in forwards;
+}
+
+.bagua-spin {
+  position: absolute;
+  top: 22%;
+  width: 150px;
+  height: 150px;
+  animation: fly-right 0.95s ease-in forwards;
+}
+
+.fan-burst {
+  position: absolute;
+  left: 64%;
+  top: 46%;
+  width: 190px;
+  height: 130px;
+  margin-left: -95px;
+  animation: fan-burst 0.7s cubic-bezier(0.2, 1.4, 0.3, 1) forwards;
 }
 
 .hit-flash {
@@ -291,34 +333,6 @@ input:focus-visible {
   animation: star-burst 0.75s ease-out forwards;
 }
 
-.attack-leaf {
-  background: #57c36b;
-  border: 3px solid #4a3428;
-  border-radius: 0 70% 0 70%;
-}
-
-.attack-bubble {
-  border-radius: 999px;
-  border: 3px solid #4a3428;
-  background: radial-gradient(circle at 30% 30%, #fff, #b9ecff);
-}
-
-.attack-jelly {
-  border: 3px solid #4a3428;
-  border-radius: 46% 46% 50% 50%;
-  background: #ff8fb8;
-}
-
-.attack-pillow {
-  border: 3px solid #4a3428;
-  border-radius: 16px;
-  background: #fff;
-}
-
-.attack-star {
-  background: #ffd447;
-  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
-}
 
 .battle-card .mic-btn {
   min-height: 56px;
@@ -363,9 +377,32 @@ input:focus-visible {
   animation: praise 0.42s cubic-bezier(0.2, 1.6, 0.3, 1);
 }
 
-.fan-cast {
+.fan-idle,
+.fan-cast,
+.ribbon {
   transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.fan-idle {
+  animation: fan-sway 1.6s ease-in-out infinite;
+}
+
+.fan-cast {
   animation: fan-sweep 0.42s ease-in-out 2;
+}
+
+.ribbon {
+  transform-origin: top center;
+  animation: fan-sway 1.3s ease-in-out infinite;
+}
+
+.wind-puff {
+  animation: flash-out 0.7s ease-out infinite;
+}
+
+.speed-lines {
+  animation: speed 0.42s ease-out infinite;
 }
 
 .node-pulse {
@@ -444,9 +481,33 @@ input:focus-visible {
 }
 
 @keyframes fan-sweep {
-  0% { transform: rotate(16deg); }
-  50% { transform: rotate(-34deg); }
-  100% { transform: rotate(6deg); }
+  0% { transform: rotate(18deg); }
+  50% { transform: rotate(-36deg); }
+  100% { transform: rotate(8deg); }
+}
+
+@keyframes fan-sway {
+  0%,
+  100% { transform: rotate(-8deg); }
+  50% { transform: rotate(10deg); }
+}
+
+@keyframes volley {
+  0% { left: 76%; opacity: 0; transform: translateY(0) scale(0.35) rotate(0deg); }
+  16% { opacity: 1; }
+  100% { left: 2%; opacity: 1; transform: translateY(var(--dy, 0px)) scale(1.2) rotate(var(--rot, -20deg)); }
+}
+
+@keyframes fan-burst {
+  0% { transform: scale(0.15) rotate(-18deg); opacity: 0; }
+  35% { opacity: 1; }
+  100% { transform: scale(1.4) rotate(10deg); opacity: 0; }
+}
+
+@keyframes speed {
+  0% { transform: translateX(10px); opacity: 0; }
+  35% { opacity: 1; }
+  100% { transform: translateX(-16px); opacity: 0; }
 }
 
 @keyframes node-glow {
