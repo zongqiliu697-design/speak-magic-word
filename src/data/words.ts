@@ -1,0 +1,172 @@
+export type Level = 'A' | 'B' | 'C' | 'D'
+
+export type Word = {
+  en: string
+  zh: string
+  level: Level
+  chunks: string[]
+}
+
+function w(level: Level, en: string, zh: string, chunks: string[]): Word {
+  return { level, en, zh, chunks }
+}
+
+export const WORDS: Word[] = [
+  w('A', 'cat', '猫', ['c', 'a', 't']),
+  w('A', 'dog', '狗', ['d', 'o', 'g']),
+  w('A', 'sun', '太阳', ['s', 'u', 'n']),
+  w('A', 'hat', '帽子', ['h', 'a', 't']),
+  w('A', 'pig', '猪', ['p', 'i', 'g']),
+  w('A', 'bus', '巴士', ['b', 'u', 's']),
+  w('A', 'cup', '杯子', ['c', 'u', 'p']),
+  w('A', 'bed', '床', ['b', 'e', 'd']),
+  w('A', 'red', '红色', ['r', 'e', 'd']),
+  w('A', 'big', '大的', ['b', 'i', 'g']),
+  w('A', 'run', '跑', ['r', 'u', 'n']),
+  w('A', 'car', '汽车', ['c', 'a', 'r']),
+  w('A', 'bee', '蜜蜂', ['b', 'ee']),
+  w('A', 'box', '盒子', ['b', 'o', 'x']),
+  w('A', 'egg', '蛋', ['e', 'gg']),
+  w('A', 'fox', '狐狸', ['f', 'o', 'x']),
+  w('A', 'map', '地图', ['m', 'a', 'p']),
+  w('A', 'pen', '笔', ['p', 'e', 'n']),
+  w('A', 'apple', '苹果', ['ap', 'ple']),
+  w('A', 'ball', '球', ['b', 'all']),
+  w('A', 'bird', '鸟', ['b', 'ir', 'd']),
+  w('A', 'book', '书', ['b', 'oo', 'k']),
+  w('A', 'fish', '鱼', ['f', 'i', 'sh']),
+  w('A', 'frog', '青蛙', ['f', 'r', 'o', 'g']),
+  w('A', 'milk', '牛奶', ['m', 'i', 'lk']),
+  w('A', 'tree', '树', ['tr', 'ee']),
+  w('A', 'duck', '鸭子', ['d', 'u', 'ck']),
+  w('A', 'cake', '蛋糕', ['c', 'a', 'ke']),
+  w('A', 'bag', '袋子', ['b', 'a', 'g']),
+  w('A', 'can', '罐子', ['c', 'a', 'n']),
+  w('A', 'fan', '风扇', ['f', 'a', 'n']),
+  w('A', 'hen', '母鸡', ['h', 'e', 'n']),
+  w('A', 'ant', '蚂蚁', ['a', 'n', 't']),
+  w('A', 'mud', '泥巴', ['m', 'u', 'd']),
+  w('A', 'pot', '锅', ['p', 'o', 't']),
+  w('A', 'web', '蜘蛛网', ['w', 'e', 'b']),
+
+  w('B', 'bear', '熊', ['b', 'ear']),
+  w('B', 'rain', '雨', ['r', 'ai', 'n']),
+  w('B', 'star', '星星', ['st', 'ar']),
+  w('B', 'boat', '小船', ['b', 'oa', 't']),
+  w('B', 'moon', '月亮', ['m', 'oo', 'n']),
+  w('B', 'jump', '跳', ['j', 'u', 'mp']),
+  w('B', 'swim', '游泳', ['sw', 'i', 'm']),
+  w('B', 'play', '玩', ['pl', 'ay']),
+  w('B', 'blue', '蓝色', ['bl', 'ue']),
+  w('B', 'pink', '粉色', ['p', 'i', 'nk']),
+  w('B', 'hand', '手', ['h', 'a', 'nd']),
+  w('B', 'foot', '脚', ['f', 'oo', 't']),
+  w('B', 'nose', '鼻子', ['n', 'o', 'se']),
+  w('B', 'eyes', '眼睛', ['eye', 's']),
+  w('B', 'coat', '外套', ['c', 'oa', 't']),
+  w('B', 'shoe', '鞋子', ['sh', 'oe']),
+  w('B', 'kite', '风筝', ['k', 'i', 'te']),
+  w('B', 'leaf', '叶子', ['l', 'ea', 'f']),
+  w('B', 'lion', '狮子', ['li', 'on']),
+  w('B', 'pear', '梨', ['p', 'ear']),
+  w('B', 'ship', '轮船', ['sh', 'i', 'p']),
+  w('B', 'snow', '雪', ['sn', 'ow']),
+  w('B', 'wind', '风', ['w', 'i', 'nd']),
+  w('B', 'wolf', '狼', ['w', 'o', 'lf']),
+  w('B', 'zoo', '动物园', ['z', 'oo']),
+  w('B', 'king', '国王', ['k', 'i', 'ng']),
+  w('B', 'farm', '农场', ['f', 'ar', 'm']),
+  w('B', 'goat', '山羊', ['g', 'oa', 't']),
+  w('B', 'nest', '鸟巢', ['n', 'e', 'st']),
+  w('B', 'pond', '池塘', ['p', 'o', 'nd']),
+  w('B', 'sand', '沙子', ['s', 'a', 'nd']),
+  w('B', 'wave', '海浪', ['w', 'a', 've']),
+  w('B', 'baby', '宝宝', ['ba', 'by']),
+  w('B', 'drum', '鼓', ['dr', 'u', 'm']),
+  w('B', 'sea', '大海', ['s', 'ea']),
+
+  w('C', 'happy', '开心', ['hap', 'py']),
+  w('C', 'green', '绿色', ['gr', 'ee', 'n']),
+  w('C', 'water', '水', ['wa', 'ter']),
+  w('C', 'house', '房子', ['hou', 'se']),
+  w('C', 'mouse', '老鼠', ['mou', 'se']),
+  w('C', 'train', '火车', ['tr', 'ai', 'n']),
+  w('C', 'plane', '飞机', ['pl', 'a', 'ne']),
+  w('C', 'bread', '面包', ['br', 'ea', 'd']),
+  w('C', 'chair', '椅子', ['ch', 'air']),
+  w('C', 'table', '桌子', ['ta', 'ble']),
+  w('C', 'clock', '时钟', ['cl', 'o', 'ck']),
+  w('C', 'cloud', '云', ['cl', 'ou', 'd']),
+  w('C', 'flower', '花', ['flow', 'er']),
+  w('C', 'grass', '草', ['gr', 'a', 'ss']),
+  w('C', 'horse', '马', ['hor', 'se']),
+  w('C', 'panda', '熊猫', ['pan', 'da']),
+  w('C', 'puppy', '小狗', ['pup', 'py']),
+  w('C', 'rabbit', '兔子', ['rab', 'bit']),
+  w('C', 'sheep', '绵羊', ['sh', 'ee', 'p']),
+  w('C', 'smile', '微笑', ['sm', 'i', 'le']),
+  w('C', 'sleep', '睡觉', ['sl', 'ee', 'p']),
+  w('C', 'snake', '蛇', ['sn', 'a', 'ke']),
+  w('C', 'tiger', '老虎', ['ti', 'ger']),
+  w('C', 'truck', '卡车', ['tr', 'u', 'ck']),
+  w('C', 'watch', '手表', ['w', 'a', 'tch']),
+  w('C', 'zebra', '斑马', ['ze', 'bra']),
+  w('C', 'dress', '裙子', ['dr', 'e', 'ss']),
+  w('C', 'fruit', '水果', ['fr', 'ui', 't']),
+  w('C', 'grape', '葡萄', ['gr', 'a', 'pe']),
+  w('C', 'lemon', '柠檬', ['le', 'mon']),
+  w('C', 'plant', '植物', ['pl', 'a', 'nt']),
+  w('C', 'river', '河流', ['ri', 'ver']),
+  w('C', 'brush', '刷子', ['br', 'u', 'sh']),
+  w('C', 'candy', '糖果', ['can', 'dy']),
+
+  w('D', 'animal', '动物', ['an', 'i', 'mal']),
+  w('D', 'banana', '香蕉', ['ba', 'na', 'na']),
+  w('D', 'basket', '篮子', ['bas', 'ket']),
+  w('D', 'butter', '黄油', ['but', 'ter']),
+  w('D', 'carrot', '胡萝卜', ['car', 'rot']),
+  w('D', 'castle', '城堡', ['cas', 'tle']),
+  w('D', 'chicken', '鸡', ['chick', 'en']),
+  w('D', 'cookie', '饼干', ['coo', 'kie']),
+  w('D', 'doctor', '医生', ['doc', 'tor']),
+  w('D', 'dragon', '龙', ['dra', 'gon']),
+  w('D', 'family', '家人', ['fam', 'i', 'ly']),
+  w('D', 'forest', '森林', ['for', 'est']),
+  w('D', 'friend', '朋友', ['frie', 'nd']),
+  w('D', 'garden', '花园', ['gar', 'den']),
+  w('D', 'giraffe', '长颈鹿', ['gi', 'raffe']),
+  w('D', 'island', '岛', ['is', 'land']),
+  w('D', 'jungle', '丛林', ['jun', 'gle']),
+  w('D', 'monkey', '猴子', ['mon', 'key']),
+  w('D', 'orange', '橙子', ['or', 'ange']),
+  w('D', 'pencil', '铅笔', ['pen', 'cil']),
+  w('D', 'planet', '行星', ['plan', 'et']),
+  w('D', 'purple', '紫色', ['pur', 'ple']),
+  w('D', 'rocket', '火箭', ['rock', 'et']),
+  w('D', 'school', '学校', ['sch', 'oo', 'l']),
+  w('D', 'summer', '夏天', ['sum', 'mer']),
+  w('D', 'turtle', '乌龟', ['tur', 'tle']),
+  w('D', 'window', '窗户', ['win', 'dow']),
+  w('D', 'yellow', '黄色', ['yel', 'low']),
+  w('D', 'butterfly', '蝴蝶', ['but', 'ter', 'fly']),
+  w('D', 'dinosaur', '恐龙', ['di', 'no', 'saur']),
+  w('D', 'elephant', '大象', ['el', 'e', 'phant']),
+  w('D', 'rainbow', '彩虹', ['rain', 'bow']),
+  w('D', 'umbrella', '雨伞', ['um', 'brel', 'la']),
+  w('D', 'vegetable', '蔬菜', ['veg', 'e', 'ta', 'ble']),
+]
+
+export const WORD_MAP: ReadonlyMap<string, Word> = new Map(WORDS.map((word) => [word.en, word]))
+
+export const VOCAB: ReadonlySet<string> = new Set(WORDS.map((word) => word.en))
+
+export function wordsFor(level: Level): Word[] {
+  return WORDS.filter((word) => word.level === level)
+}
+
+export function wordStars(count: number): 0 | 1 | 2 | 3 {
+  if (count <= 0) return 0
+  if (count === 1) return 1
+  if (count === 2) return 2
+  return 3
+}

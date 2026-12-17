@@ -1,3 +1,13 @@
-# New repo
+# 言出法随 · Speak the Magic Word
 
-This repo was created by a Cursor cloud agent.
+A turn-based English speaking adventure for a five-year-old learning RAZ Level A–D words.
+
+Say three English words to cast a spell. Cute monsters take a silly turn, stars are saved in the browser, and a magic word book keeps every word the child has said.
+
+```bash
+npm install
+npm run dev
+npm run build
+```
+
+Microphone matching uses the browser Web Speech API. If the mic is unavailable, turn on 家长辅助 so a parent can tap 念对啦！
