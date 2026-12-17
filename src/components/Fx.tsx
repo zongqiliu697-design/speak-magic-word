@@ -60,7 +60,7 @@ export function ImpactBurst() {
       {Array.from({ length: 8 }, (_, index) => (
         <span key={index} className="hit-star" style={{ '--i': index } as CSSProperties} />
       ))}
-      <p className="hit-pow font-display">砰！</p>
+      <p className="hit-pow font-display">妙计！</p>
     </div>
   )
 }

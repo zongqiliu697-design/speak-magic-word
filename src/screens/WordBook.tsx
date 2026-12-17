@@ -28,7 +28,7 @@ export function WordBook() {
   return (
     <main className="mx-auto min-h-dvh max-w-5xl pb-10">
       <TopBar
-        title="魔法词典"
+        title="妙计词典"
         onBack={closeBook}
         extra={
           <Btn tone="cream" className="!min-h-12 !px-3" onClick={() => setSettingsOpen(true)} testId="open-settings">

@@ -125,12 +125,14 @@ export function PhonicsWord({
   testId,
   compact = false,
   huge = false,
+  chips = true,
 }: {
   chunks: string[]
   pulse: number | null
   testId?: string
   compact?: boolean
   huge?: boolean
+  chips?: boolean
 }) {
   const text = chunks.join('')
   const big = text.length >= 8
@@ -158,7 +160,7 @@ export function PhonicsWord({
           </span>
         ))}
       </div>
-      <div className="flex flex-wrap justify-center gap-2">
+      {chips ? <div className="flex flex-wrap justify-center gap-2">
         {chunks.map((chunk, index) => (
           <span
             key={`chip-${chunk}-${index}`}
@@ -168,7 +170,7 @@ export function PhonicsWord({
             {chunk}
           </span>
         ))}
-      </div>
+      </div> : null}
     </div>
   )
 }

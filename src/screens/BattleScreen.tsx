@@ -331,7 +331,7 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
                 <div className={`mx-auto h-40 w-40 sm:h-52 sm:w-52 ${wizardClass}`}>
                   <Wizard mood={wizardMood} />
                 </div>
-                <p className="text-center font-display text-2xl">小星</p>
+                <p className="mx-auto w-fit rounded-full bg-[#fff6e6] px-3 text-center font-display text-2xl text-[#4a3428]">诸葛亮</p>
               </div>
               <div>
                 <div className="mb-1 flex justify-center gap-1" data-testid="monster-hp" data-hp={state.monsterHp}>
@@ -342,16 +342,16 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
                 <div className={`mx-auto h-40 w-40 sm:h-52 sm:w-52 ${stage.boss ? 'scale-110' : ''}`}>
                   <Monster kind={stage.monster} mood={monsterMood} />
                 </div>
-                <p className="text-center font-display text-2xl">{stage.monsterName}</p>
+                <p className="mx-auto w-fit rounded-full bg-[#fff6e6] px-3 text-center font-display text-2xl text-[#4a3428]">{stage.monsterName}</p>
               </div>
             </div>
           </div>
         </section>
 
-        <section className="battle-card card-pop relative m-3 flex flex-col items-center gap-2 overflow-hidden p-3 lg:m-0 lg:min-h-0 lg:overflow-y-auto">
+        <section className="battle-card card-pop relative m-3 flex flex-col items-center gap-1.5 overflow-hidden p-2 lg:m-0 lg:min-h-0 lg:overflow-y-auto">
           {state.phase === 'word-ok' ? <SparkleField /> : null}
           <div className="flex w-full items-center gap-2">
-            <div className="h-16 w-16 shrink-0">
+            <div className="h-12 w-12 shrink-0">
               <Owl mood={owl.mood} />
             </div>
             <p className="bubble flex-1 text-lg font-bold" data-testid="owl-line">
@@ -373,14 +373,15 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
           <p className="font-black">咒语 {Math.min(state.orbs, 3)}/3</p>
 
           {word ? (
-            <>
-              <div className="relative grid h-36 w-36 place-items-center">
+            <div key={`${state.round}-${state.step}`} className="deal-in relative flex flex-col items-center gap-2">
+              {state.phase === 'word-ok' ? <p className="praise-stamp font-display">真棒！</p> : null}
+              <div className="relative grid h-28 w-28 place-items-center">
                 <TimerRing pct={save.settings.parentAssist || save.settings.timerSec === 0 || stuck ? null : timerPct} />
-                <WordArt word={word.en} className="relative h-32 w-32" />
+                <WordArt word={word.en} className="relative h-24 w-24" />
               </div>
-              <PhonicsWord chunks={word.chunks} pulse={pulse} testId="battle-word" huge />
-              <p className="font-display text-4xl">{word.zh}</p>
-            </>
+              <PhonicsWord chunks={word.chunks} pulse={pulse} testId="battle-word" huge chips={false} />
+              <p className="font-display text-3xl leading-none">{word.zh}</p>
+            </div>
           ) : null}
 
           <div className="flex gap-1" data-testid="tries" data-tries={state.tries}>
@@ -466,10 +467,10 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
       {state.phase === 'victory' ? (
         <>
           <Confetti />
-          <Modal title="你赢啦！">
+          <Modal title="任务完成！">
             <div className="flex flex-col items-center gap-3" data-testid="victory">
               <Stars n={stars} />
-              <p className="text-center text-lg">小怪物想和你做朋友！</p>
+              <p className="text-center text-lg">你赢啦！这一关的朋友被你说服啦。</p>
               <div className="flex flex-wrap justify-center gap-2">
                 {state.spoken.map((en) => (
                   <div key={en} className="w-20 text-center">
@@ -543,14 +544,14 @@ function owlLine(
   tries: number,
   needsParent: boolean,
 ): { text: string; mood: 'idle' | 'cheer' | 'think' | 'oops' } {
-  if (phase === 'victory') return { text: '你做到啦！言出法随！', mood: 'cheer' }
+  if (phase === 'victory') return { text: '任务完成！言出法随！', mood: 'cheer' }
   if (phase === 'defeat') return { text: '我一直陪着你，再试一次就好。', mood: 'oops' }
   if (phase === 'casting') return { text: '言出法随！', mood: 'cheer' }
-  if (phase === 'monster-hit') return { text: '击中啦！好厉害！', mood: 'cheer' }
+  if (phase === 'monster-hit') return { text: '妙计成功！', mood: 'cheer' }
   if (phase === 'monster-attack') return { text: '它来闹着玩啦，小心～', mood: 'oops' }
-  if (phase === 'hero-hurt') return { text: '没关系，我们还有爱心！', mood: 'oops' }
-  if (phase === 'intro') return { text: '小怪物出现啦！先听，再说出 3 个单词。', mood: 'cheer' }
-  if (phase === 'word-ok') return { text: '哇，念对啦！', mood: 'cheer' }
+  if (phase === 'hero-hurt') return { text: '没关系，还有爱心！', mood: 'oops' }
+  if (phase === 'intro') return { text: '任务来啦！先听，再说三个词。', mood: 'cheer' }
+  if (phase === 'word-ok') return { text: '真棒！下一个。', mood: 'cheer' }
   if (modeling) return { text: `先听一听：${word}`, mood: 'think' }
   if (needsParent) return { text: '麦克风还不能听。可以请家长打开辅助模式。', mood: 'think' }
   if (hinted) return { text: '慢慢说，一个音一个音来。', mood: 'think' }

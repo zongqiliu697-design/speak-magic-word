@@ -32,6 +32,7 @@ export function StageScreen({ level }: { level: Level }) {
           {stages.map((stage) => {
             const open = isStageUnlocked(stage, save.cleared)
             const stars = save.stars[stage.id] ?? 0
+            const nextId = stages.find((item) => isStageUnlocked(item, save.cleared) && !save.cleared.includes(item.id))?.id
             return (
               <button
                 key={stage.id}
@@ -48,13 +49,13 @@ export function StageScreen({ level }: { level: Level }) {
                   void micEngine.prepare()
                   go({ name: 'battle', stageId: stage.id })
                 }}
-                className={`card-pop p-3 text-center ${open ? '' : 'opacity-60'}`}
+                className={`card-pop p-3 text-center ${open ? '' : 'opacity-60'} ${stage.id === nextId ? 'node-pulse' : ''}`}
               >
                 <div className="mx-auto h-28 w-28">
                   <Monster kind={stage.monster} />
                 </div>
                 <p className="font-bold">
-                  第 {stage.index} 关 {stage.boss ? '· 首领' : ''}
+                  第 {stage.index} 关 {stage.boss ? '· 大任务' : ''}
                 </p>
                 <h2 className="font-display text-3xl">{stage.name}</h2>
                 <p>{stage.monsterName}</p>

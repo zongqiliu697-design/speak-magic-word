@@ -20,18 +20,18 @@ export function TitleScreen() {
           </div>
         </div>
       </div>
-      <p className="relative z-10 mt-2 rounded-full bg-white/80 px-4 py-1 text-sm font-bold">5 岁 · RAZ Level A–D</p>
-      <h1 className="title-wiggle font-display relative z-10 mt-3 text-6xl text-[#7c5cff] sm:text-7xl">言出法随</h1>
-      <p className="relative z-10 text-2xl font-black text-[#ff7aa2]">Speak the Magic Word</p>
-      <p className="relative z-10 mt-2 max-w-md text-lg">说出 3 个英语单词，咒语就会成真。</p>
-      {learned > 0 ? <p className="relative z-10 mt-1 font-bold">魔法词典已学会 {learned} 个词</p> : null}
+      <p className="relative z-10 mt-2 rounded-full bg-white/80 px-4 py-1 text-sm font-bold">5 岁 · 三国小任务 · RAZ A–D</p>
+      <h1 className="title-wiggle font-display relative z-10 mt-3 text-6xl text-[#1f8a78] sm:text-7xl">言出法随</h1>
+      <p className="relative z-10 text-2xl font-black text-[#c4554a]">诸葛亮出山</p>
+      <p className="relative z-10 mt-2 max-w-md text-lg">说出 3 个英语单词，羽扇一挥，妙计就成真。</p>
+      {learned > 0 ? <p className="relative z-10 mt-1 font-bold">妙计词典已学会 {learned} 个词</p> : null}
       <div className="relative z-10 mt-6 flex w-full max-w-sm flex-col gap-3">
         <Btn testId="start-adventure" onClick={() => go({ name: 'map' })}>
-          开始冒险
+          开始闯关
         </Btn>
         <div className="grid grid-cols-2 gap-3">
           <Btn tone="berry" testId="word-book" onClick={() => go({ name: 'book' })}>
-            魔法词典
+            妙计词典
           </Btn>
           <Btn tone="sky" testId="how-to" onClick={() => setHelpOpen(true)}>
             怎么玩

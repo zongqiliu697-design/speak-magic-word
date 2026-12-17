@@ -94,9 +94,9 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 export function HelpModal() {
   const { setHelpOpen } = useGame()
   const steps = [
-    ['1', '听一听', '每个单词会先读一遍。也可以点「慢速跟读」。'],
-    ['2', '说三个词', '魔法球会从 1/3 亮到 3/3。三个词都说对，咒语就飞出去。'],
-    ['3', '再来一次', '小怪物会轻轻回击。爱心用完了，就失败了，再来一次！'],
+    ['1', '听一听', '每个词先读一遍，马上轮到你说。也可以点「慢速跟读」。'],
+    ['2', '连说三个', '说对一个，马上亮一颗珠，并跳出「真棒！」。三个词齐了，羽扇就挥出去。'],
+    ['3', '再来一次', '小对手会轻轻回一下。爱心用完了，就失败了，再来一次！'],
   ]
   return (
     <Modal title="怎么玩" onClose={() => setHelpOpen(false)}>
