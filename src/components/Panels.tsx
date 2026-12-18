@@ -24,7 +24,7 @@ export function SettingsModal() {
         </Row>
         <div>
           <p className="mb-2 font-bold">想一想时间</p>
-          <p className="mb-2 text-base text-[#7a6154]">给小朋友慢慢说。家长辅助打开时不倒计时。</p>
+          <p className="mb-2 text-base text-[#7a6154]">给小朋友慢慢说。时间到了会轻轻提醒，点屏幕不算说对。</p>
           <div className="flex flex-wrap gap-2">
             {TIMERS.map((seconds) => (
               <Btn
@@ -38,18 +38,6 @@ export function SettingsModal() {
               </Btn>
             ))}
           </div>
-        </div>
-        <div className="rounded-3xl bg-[#fff1f6] p-3">
-          <Row label="家长辅助模式">
-            <Btn
-              tone={settings.parentAssist ? 'berry' : 'cream'}
-              testId="parent-toggle"
-              onClick={() => setSettings({ parentAssist: !settings.parentAssist })}
-            >
-              {settings.parentAssist ? '开' : '关'}
-            </Btn>
-          </Row>
-          <p className="mt-2 text-base text-[#7a6154]">家长听孩子读出来，再点「念对啦！」或「再试试」。</p>
         </div>
         {askReset ? (
           <div className="space-y-2">
@@ -97,7 +85,7 @@ export function HelpModal() {
     ['1', '听一听', '每个词先读一遍，马上轮到你说。也可以点「慢速跟读」。'],
     ['2', '两个词加短句', '先说对两个单词，再说一句短句。三颗珠齐了，羽扇就挥出去。'],
     ['3', '再来一次', '小对手会轻轻回一下。爱心用完了，就失败了，再来一次！'],
-    ['4', '宠物乐园', '首页可以养小鹤。说气泡上的单词就能喂食、换衣服。吃饱了会进化，还会孵出新朋友。'],
+    ['4', '宠物乐园', '首页可以养小鹤。只能把气泡上的英语说出来，才会喂食、换衣服。说多少个都可以，点一下不算。'],
   ]
   return (
     <Modal title="怎么玩" onClose={() => setHelpOpen(false)}>
@@ -112,7 +100,7 @@ export function HelpModal() {
           </li>
         ))}
       </ol>
-      <p className="my-3 text-base text-[#5c4638]">如果浏览器听不见麦克风，打开「家长辅助」。Chrome 在国内常出现 network，可以换 Edge，或点单词喂小宠。</p>
+      <p className="my-3 text-base text-[#5c4638]">只能说英语单词才会往下走。Chrome 在国内如果出现 network，可以换 Edge。点屏幕不算说对。</p>
       <Btn tone="sun" onClick={() => setHelpOpen(false)}>
         我知道啦
       </Btn>

@@ -202,7 +202,7 @@ function checkPet() {
   pet = toggleEquip(pet, 'king')
   assert(pet.pets.dragon.equipped.includes('king') && !pet.pets.dragon.equipped.includes('hat'), 'a crown replaces the hat')
   const network = speechDiagnosis('network')
-  assert(!!network && network.hint.includes('Edge'), 'a network failure should mention Edge')
+  assert(!!network && network.hint.includes('Edge') && !network.hint.includes('家长辅助'), 'a network failure should mention Edge and not a tap shortcut')
   assert(speechDiagnosis(null) === null, 'a healthy mic has no banner')
 }
 

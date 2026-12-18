@@ -5,14 +5,12 @@ export type Settings = {
   muted: boolean
   tts: boolean
   timerSec: 0 | 20 | 30 | 45
-  parentAssist: boolean
 }
 
 export const defaultSettings: Settings = {
   muted: false,
   tts: true,
   timerSec: 30,
-  parentAssist: false,
 }
 
 export type SaveData = {
@@ -98,7 +96,6 @@ export function loadSave(): SaveData {
         muted: !!settings.muted,
         tts: settings.tts !== false,
         timerSec: asTimer(settings.timerSec),
-        parentAssist: !!settings.parentAssist,
       },
       pet: loadPet((data as { pet?: unknown }).pet),
     }

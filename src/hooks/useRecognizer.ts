@@ -19,6 +19,7 @@ export function useRecognizer(opts: {
   targets?: readonly string[]
   onMatch: (word: string) => void
   onWrong: (heard: string) => void
+  epoch?: number
 }) {
   const [status, setStatus] = useState<RecStatus>('idle')
   const [heard, setHeard] = useState('')
@@ -154,7 +155,7 @@ export function useRecognizer(opts: {
     if (blocked.current) return
     arm()
     return () => stop()
-  }, [opts.active, targetKey, arm, stop])
+  }, [opts.active, opts.epoch, targetKey, arm, stop])
 
   const retry = useCallback(() => {
     blocked.current = false

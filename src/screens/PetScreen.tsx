@@ -9,16 +9,13 @@ import { WORD_MAP } from '../data/words'
 import { useRecognizer } from '../hooks/useRecognizer'
 import { sfx } from '../lib/audio'
 import { stageGoal, stageOf } from '../lib/pet'
-import { speak } from '../lib/speech'
 import { useGame } from '../state'
 
 type Mood = 'idle' | 'chew' | 'jump' | 'giggle'
 type Tab = 'feed' | 'dress'
 
-const GIGGLES = ['嘿嘿！', '再来一个！', '你好呀！', '摸摸我！']
-
 export function PetScreen() {
-  const { save, closePet, setSettings, noteSpoken, wearOutfit, switchPet, acknowledgePet } = useGame()
+  const { save, closePet, noteSpoken, switchPet, acknowledgePet } = useGame()
   const pet = save.pet
   const active = pet.active
   const body = pet.pets[active]
@@ -32,24 +29,25 @@ export function PetScreen() {
   const [hearts, setHearts] = useState(false)
   const [evolve, setEvolve] = useState<1 | 2 | 3 | null>(null)
   const [hatch, setHatch] = useState<PetId | 'treat' | null>(null)
+  const [epoch, setEpoch] = useState(0)
   const evolveKey = useRef('')
   const hatchKey = useRef(pet.seenHatchSerial)
 
   useEffect(() => {
     setOffer(pick(tab === 'feed' ? FOODS : OUTFITS, []))
+    setLine(tab === 'feed' ? '说一个单词喂我吧！' : '说出颜色或帽子吧！')
   }, [tab, active])
 
-  const { status, heard, fault, retry } = useRecognizer({
+  const { status, heard, fault } = useRecognizer({
     active: evolve == null && hatch == null,
     targets: offer,
-    onMatch: (word) => reward(word, true),
+    epoch,
+    onMatch: (word) => reward(word),
     onWrong: () => {
       sfx.tryAgain()
       setLine('再大声一点，说气泡上的单词。')
     },
   })
-
-  const canTapReward = save.settings.parentAssist || fault != null
 
   useEffect(() => {
     if (stage <= pet.seenStage[active]) return
@@ -72,7 +70,7 @@ export function PetScreen() {
     window.setTimeout(() => setHatch(null), 2400)
   }, [acknowledgePet, active, pet.hatchSerial, pet.lastHatch, pet.seenHatchSerial, stage])
 
-  function reward(word: string, fromVoice: boolean) {
+  function reward(word: string) {
     noteSpoken(word, 'pet')
     setFly(word)
     setMood('chew')
@@ -91,17 +89,8 @@ export function PetScreen() {
       setFly(null)
       setHearts(false)
       setOffer((current) => replaceOne(current, word, tab === 'feed' ? FOODS : OUTFITS))
+      setEpoch((value) => value + 1)
     }, 1400)
-    if (!fromVoice) sfx.sparkle()
-  }
-
-  function onBubble(word: string) {
-    sfx.prime()
-    if (canTapReward) {
-      reward(word, false)
-      return
-    }
-    void speak(word, 0.92)
   }
 
   const goal = stageGoal(stage)
@@ -114,20 +103,7 @@ export function PetScreen() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-3xl flex-col pb-6" data-testid="pet-park">
-      <TopBar
-        title="宠物乐园"
-        onBack={closePet}
-        extra={
-          <Btn
-            tone={save.settings.parentAssist ? 'berry' : 'cream'}
-            className="!min-h-12 !px-3"
-            testId="parent-toggle"
-            onClick={() => setSettings({ parentAssist: !save.settings.parentAssist })}
-          >
-            家长辅助
-          </Btn>
-        }
-      />
+      <TopBar title="宠物乐园" onBack={closePet} />
       <div className="mx-4 mb-2 grid grid-cols-2 gap-2">
         <Btn tone={tab === 'feed' ? 'sun' : 'cream'} testId="pet-tab-feed" onClick={() => setTab('feed')}>
           说单词喂食
@@ -157,19 +133,9 @@ export function PetScreen() {
 
       <div className="relative mx-4 h-80 rounded-[32px] border-[3px] border-[#4a3428] bg-gradient-to-b from-[#fff4c8] to-[#d9f6ff]">
         {hearts ? <FloatingHearts /> : null}
-        <button
-          type="button"
-          className="absolute inset-x-10 top-8 bottom-8"
-          data-testid="pet-tap"
-          onClick={() => {
-            sfx.boing()
-            setMood('giggle')
-            setLine(GIGGLES[Math.floor(Math.random() * GIGGLES.length)] ?? '嘿嘿！')
-            window.setTimeout(() => setMood('idle'), 700)
-          }}
-        >
+        <div className="pointer-events-none absolute inset-x-10 top-8 bottom-8" data-testid="pet-figure-wrap">
           <PetFigure id={active} stage={stage} equipped={body.equipped} mood={mood} />
-        </button>
+        </div>
         {fly ? (
           <div className="food-fly pointer-events-none absolute top-1/2 left-1/2 h-16 w-16">
             <WordArt word={fly} className="h-16 w-16" />
@@ -179,58 +145,38 @@ export function PetScreen() {
           const spot = SPOTS[index] ?? SPOTS[0]
           const zh = WORD_MAP.get(word)?.zh ?? word
           return (
-            <button
+            <div
               key={`${tab}-${word}`}
-              type="button"
               data-testid={`pet-bubble-${word}`}
-              className="absolute grid w-24 place-items-center rounded-3xl border-[3px] border-[#4a3428] bg-white p-1 shadow-[0_5px_0_#4a3428] active:translate-y-1"
+              className="pointer-events-none absolute grid w-24 place-items-center rounded-3xl border-[3px] border-[#4a3428] bg-white p-1 shadow-[0_5px_0_#4a3428]"
               style={spot}
-              onClick={() => onBubble(word)}
             >
               <WordArt word={word} className="h-12 w-12" />
               <span className="font-black">{word}</span>
               <span className="text-xs font-bold">{zh}</span>
-            </button>
+            </div>
           )
         })}
       </div>
 
       <div className="mx-4 mt-3">
-        <SpeechStatus
-          status={status}
-          fault={fault}
-          heard={heard}
-          assistOn={save.settings.parentAssist}
-          onAssist={() => setSettings({ parentAssist: true })}
-        />
-        <p className="mt-2 text-center text-sm font-bold text-[#7a6154]">
-          {canTapReward ? '点气泡就算说对啦。' : '点气泡可以先听一听，再说出那个单词。'}
-        </p>
-        <div className="mt-2 flex justify-center">
-          <Btn tone="sky" className="!min-h-12" testId="pet-retry-mic" onClick={() => { sfx.prime(); retry() }}>
-            {status === 'listening' ? '正在听…' : '再听一次'}
-          </Btn>
-        </div>
+        <SpeechStatus status={status} fault={fault} heard={heard} />
+        <p className="mt-2 text-center text-sm font-bold text-[#7a6154]">只能把英语说出来。点气泡不算，说多少个都可以。</p>
       </div>
 
       {tab === 'dress' ? (
         <div className="mx-4 mt-3">
-          <p className="mb-2 text-center font-bold">衣橱 · 点一下就能穿上或脱掉</p>
+          <p className="mb-2 text-center font-bold">衣橱 · 再说一次那个单词就能换上</p>
           <div className="flex flex-wrap justify-center gap-2">
             {body.wardrobe.length === 0 ? <p className="text-sm">说出帽子、颜色或星星，就会收进衣橱。</p> : null}
             {body.wardrobe.map((word) => (
-              <button
+              <div
                 key={word}
-                type="button"
                 data-testid={`wardrobe-${word}`}
-                onClick={() => {
-                  wearOutfit(word)
-                  sfx.sparkle()
-                }}
                 className={`rounded-2xl border-[3px] border-[#4a3428] p-1 ${body.equipped.includes(word) ? 'bg-[#ffd447]' : 'bg-white'}`}
               >
                 <WordArt word={word} className="h-12 w-12" />
-              </button>
+              </div>
             ))}
           </div>
         </div>

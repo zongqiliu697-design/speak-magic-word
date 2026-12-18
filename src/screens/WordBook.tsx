@@ -88,11 +88,11 @@ export function WordBook() {
 }
 
 function Practice({ word, onClose }: { word: Word; onClose: () => void }) {
-  const { save, noteSpoken, setSettings } = useGame()
+  const { save, noteSpoken } = useGame()
   const [pulse, setPulse] = useState<number | null>(null)
   const [paused, setPaused] = useState(false)
-  const [listenOn, setListenOn] = useState(false)
   const [flash, setFlash] = useState(false)
+  const [epoch, setEpoch] = useState(0)
   const alive = useRef(true)
   useEffect(() => {
     alive.current = true
@@ -101,14 +101,19 @@ function Practice({ word, onClose }: { word: Word; onClose: () => void }) {
       cancelSpeak()
     }
   }, [])
-  const { status, heard, fault, retry } = useRecognizer({
-    active: listenOn && !paused && !flash,
+  const { status, heard, fault } = useRecognizer({
+    active: !paused && !flash,
     target: word.en,
+    epoch,
     onMatch: () => {
       noteSpoken(word.en, 'book')
       setFlash(true)
-      setListenOn(false)
       sfx.sparkle()
+      window.setTimeout(() => {
+        if (!alive.current) return
+        setFlash(false)
+        setEpoch((value) => value + 1)
+      }, 900)
     },
     onWrong: () => sfx.tryAgain(),
   })
@@ -136,13 +141,7 @@ function Practice({ word, onClose }: { word: Word; onClose: () => void }) {
       <Stars n={wordStars(save.words[word.en] ?? 0)} />
       {flash ? <p className="my-2 text-center font-display text-3xl text-[#ff7aa2]">学会啦！</p> : null}
       <div className="my-2">
-        <SpeechStatus
-          status={status}
-          fault={fault}
-          heard={heard}
-          assistOn={save.settings.parentAssist}
-          onAssist={() => setSettings({ parentAssist: true })}
-        />
+        <SpeechStatus status={status} fault={fault} heard={heard} />
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2">
         <Btn
@@ -158,39 +157,6 @@ function Practice({ word, onClose }: { word: Word; onClose: () => void }) {
         <Btn tone="grape" testId="slow" onClick={() => void slow()}>
           慢速跟读
         </Btn>
-      </div>
-      <div className="mt-2 grid grid-cols-2 gap-2">
-        <Btn
-          tone="sun"
-          className="!min-h-14 !px-3"
-          testId="practice-mic"
-          onClick={() => {
-            sfx.prime()
-            setFlash(false)
-            setListenOn(true)
-            retry()
-          }}
-        >
-          {status === 'listening' ? '正在听…' : '我说这个词'}
-        </Btn>
-        {save.settings.parentAssist ? (
-          <Btn
-            tone="leaf"
-            className="!min-h-14 !px-3"
-            testId="parent-yes"
-            onClick={() => {
-              noteSpoken(word.en, 'book')
-              setFlash(true)
-              sfx.sparkle()
-            }}
-          >
-            念对啦！
-          </Btn>
-        ) : (
-          <Btn tone="cream" className="!min-h-14 !px-3" onClick={() => setSettings({ parentAssist: true })}>
-            打开家长辅助
-          </Btn>
-        )}
       </div>
       <Btn tone="cream" className="mt-3 w-full" testId="close-practice" onClick={onClose}>
         关闭

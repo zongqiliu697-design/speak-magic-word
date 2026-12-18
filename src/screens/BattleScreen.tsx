@@ -39,7 +39,7 @@ export function BattleScreen({ stageId }: { stageId: string }) {
 }
 
 function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void }) {
-  const { go, save, setSettings, finishStage, noteSpoken } = useGame()
+  const { go, save, finishStage, noteSpoken } = useGame()
   const bank = wordsFor(stage.level).map((word) => word.en)
   const phraseBank = phrasesFor(stage.level).map((word) => word.en)
   const [state, dispatch] = useReducer(
@@ -66,7 +66,7 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
   phaseRef.current = state.phase
 
   const wantListen = state.phase === 'speak' && heardReady && !modeling && !paused && !!word
-  const { status, heard, fault, retry } = useRecognizer({
+  const { status, heard, fault } = useRecognizer({
     active: wantListen,
     target: word?.en ?? '',
     onMatch: () => {
@@ -80,7 +80,7 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
   })
 
   const micBlocked = status === 'denied' || status === 'unsupported' || status === 'error'
-  const stuck = micBlocked && !save.settings.parentAssist && state.phase === 'speak' && heardReady && !modeling
+  const stuck = micBlocked && state.phase === 'speak' && heardReady && !modeling
 
   useEffect(() => {
     if (state.phase === 'speak') lock.current = false
@@ -205,7 +205,6 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
       heardReady &&
       !modeling &&
       !paused &&
-      !save.settings.parentAssist &&
       !stuck &&
       save.settings.timerSec > 0
     if (!armed) {
@@ -227,7 +226,7 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
     }
     frame = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(frame)
-  }, [heardReady, modeling, paused, save.settings.parentAssist, save.settings.timerSec, state.phase, state.round, state.step, state.tries, stuck])
+  }, [heardReady, modeling, paused, save.settings.timerSec, state.phase, state.round, state.step, state.tries, stuck])
 
   async function playSlow() {
     if (!word || slowLock.current) return
@@ -263,7 +262,7 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
         : state.phase === 'monster-attack'
           ? 'attack'
           : 'idle'
-  const owl = owlLine(state.phase, word?.en ?? '', modeling, hinted, state.tries, micBlocked && !save.settings.parentAssist)
+  const owl = owlLine(state.phase, word?.en ?? '', modeling, hinted, state.tries, micBlocked)
   const stars = starsForHearts(state.heroHp)
   const upcoming = nextStage(stage.id)
 
@@ -280,15 +279,6 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
             </p>
             <p className="truncate text-sm font-bold">{stage.name}</p>
           </div>
-          <Btn
-            tone={save.settings.parentAssist ? 'berry' : 'cream'}
-            className="!min-h-12 !px-3 whitespace-nowrap"
-            testId="parent-toggle"
-            onClick={() => setSettings({ parentAssist: !save.settings.parentAssist })}
-          >
-            <span className="sm:hidden">辅助</span>
-            <span className="hidden sm:inline">家长辅助</span>
-          </Btn>
         </header>
 
         <section className="relative mx-3 min-h-[240px] overflow-hidden rounded-[32px] border-[3px] border-[#4a3428] bg-white/25 lg:mx-0 lg:h-full lg:min-h-0">
@@ -367,7 +357,7 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
             <div key={`${state.round}-${state.step}`} className="deal-in relative flex flex-col items-center gap-2">
               {state.phase === 'word-ok' ? <p className="praise-stamp font-display">真棒！</p> : null}
               <div className="relative grid h-28 w-28 place-items-center">
-                <TimerRing pct={save.settings.parentAssist || save.settings.timerSec === 0 || stuck ? null : timerPct} />
+                <TimerRing pct={save.settings.timerSec === 0 || stuck ? null : timerPct} />
                 <WordArt word={word.en} className="relative h-24 w-24" />
               </div>
               <PhonicsWord chunks={word.chunks} pulse={pulse} testId="battle-word" huge chips={false} sentence={word.en.includes(' ')} />
@@ -382,13 +372,7 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
           </div>
 
           {state.phase === 'speak' ? (
-            <SpeechStatus
-              status={status}
-              fault={fault}
-              heard={heard}
-              assistOn={save.settings.parentAssist}
-              onAssist={() => setSettings({ parentAssist: true })}
-            />
+            <SpeechStatus status={status} fault={fault} heard={heard} />
           ) : null}
 
           <div className="grid w-full grid-cols-2 gap-2">
@@ -419,26 +403,7 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
             </Btn>
           </div>
 
-          <MicGlow
-            listening={status === 'listening'}
-            hot={heard.trim().length > 0}
-            label={status === 'listening' ? '正在听…' : micBlocked ? '点我再说' : '我说！'}
-            onClick={() => {
-              sfx.prime()
-              retry()
-            }}
-          />
-
-          {save.settings.parentAssist ? (
-            <div className="grid w-full grid-cols-2 gap-2">
-              <Btn tone="leaf" className="!min-h-12" testId="parent-yes" disabled={state.phase !== 'speak'} onClick={() => dispatch({ type: 'correct' })}>
-                念对啦！
-              </Btn>
-              <Btn tone="cream" className="!min-h-12" testId="parent-retry" disabled={state.phase !== 'speak'} onClick={() => dispatch({ type: 'wrong' })}>
-                再试试
-              </Btn>
-            </div>
-          ) : null}
+          <MicGlow listening={status === 'listening'} hot={heard.trim().length > 0} label={status === 'listening' ? '正在听…' : '等你说这个词'} />
         </section>
       </div>
 
@@ -530,7 +495,7 @@ function owlLine(
   if (phase === 'intro') return { text: '任务来啦！先听，再说两个词和一句短句。', mood: 'cheer' }
   if (phase === 'word-ok') return { text: word.includes(' ') ? '短句说对啦！' : '真棒！下一个。', mood: 'cheer' }
   if (modeling) return { text: `先听一听：${word}`, mood: 'think' }
-  if (needsParent) return { text: '麦克风还不能听。可以请家长打开辅助模式。', mood: 'think' }
+  if (needsParent) return { text: '麦克风还不能听。请允许麦克风，然后直接说单词。', mood: 'think' }
   if (hinted) return { text: '慢慢说，一个音一个音来。', mood: 'think' }
   if (tries < 3) return { text: '再试试，大声一点！', mood: 'oops' }
   if (word.includes(' ')) return { text: `现在说短句：${word}`, mood: 'idle' }
@@ -562,17 +527,15 @@ function TimerRing({ pct }: { pct: number | null }) {
   )
 }
 
-function MicGlow({ listening, hot, label, onClick }: { listening: boolean; hot: boolean; label: string; onClick: () => void }) {
+function MicGlow({ listening, hot, label }: { listening: boolean; hot: boolean; label: string }) {
   return (
-    <button
-      type="button"
+    <div
       data-testid="mic-button"
-      onClick={onClick}
       className={`mic-btn ${listening ? 'mic-live' : ''}`}
       style={{ boxShadow: `0 0 0 ${hot ? 16 : 8}px rgba(255, 208, 64, ${hot ? 0.55 : 0.28}), 0 6px 0 #4a3428` }}
     >
       <MicIcon />
       <span>{label}</span>
-    </button>
+    </div>
   )
 }
