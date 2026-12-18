@@ -763,6 +763,26 @@ input:focus-visible {
   animation: twinkle 1.4s ease-in-out infinite;
 }
 
+.celebrate-ribbon {
+  pointer-events: none;
+  border-radius: 999px;
+  border: 3px solid #4a3428;
+  background: #ffd447;
+  padding: 0.35rem 0.8rem;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: 1.2;
+  animation: celebrate-in 2s ease-out forwards;
+}
+
+@keyframes celebrate-in {
+  0% { opacity: 0; transform: scale(0.86); }
+  12% { opacity: 1; transform: scale(1); }
+  78% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
 .food-fly {
   animation: food-in 0.7s ease-in forwards;
 }
@@ -820,7 +840,8 @@ input:focus-visible {
   .pet-giggle,
   .food-fly,
   .heart-pop,
-  .pet-aura {
+  .pet-aura,
+  .celebrate-ribbon {
     animation: none;
   }
 }

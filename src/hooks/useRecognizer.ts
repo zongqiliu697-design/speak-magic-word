@@ -70,6 +70,7 @@ export function useRecognizer(opts: {
     let lastFinal = ''
     let lastAt = 0
     let startFails = 0
+    let cooldownUntil = 0
     const kick = () => {
       if (!keepRef.current || recRef.current !== rec) return
       try {
@@ -103,16 +104,14 @@ export function useRecognizer(opts: {
           latestFinal = result.isFinal
           setHeard(latestText)
         }
+        if (index !== list.length - 1) continue
         for (const alt of alts) {
           const mode = result.isFinal ? 'final' : 'interim'
           const hit = matchAny(targetsRef.current, alt, mode) ?? (mode === 'interim' ? matchAny(targetsRef.current, alt, 'final') : null)
           if (!hit) continue
-          keepRef.current = false
-          try {
-            rec.abort()
-          } catch {
-            /* ignore */
-          }
+          const now = Date.now()
+          if (now < cooldownUntil) return
+          cooldownUntil = now + 1100
           onMatchRef.current(hit)
           return
         }

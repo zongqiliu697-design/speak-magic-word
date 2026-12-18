@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { PetFigure } from '../art/Pets'
 import { WordArt } from '../art/WordArt'
-import { Confetti } from '../components/Fx'
 import { SpeechStatus } from '../components/SpeechStatus'
 import { Btn, TopBar } from '../components/Ui'
 import { FOODS, OUTFITS, PET_IDS, PET_META, type PetId } from '../data/pets'
@@ -29,7 +28,6 @@ export function PetScreen() {
   const [hearts, setHearts] = useState(false)
   const [evolve, setEvolve] = useState<1 | 2 | 3 | null>(null)
   const [hatch, setHatch] = useState<PetId | 'treat' | null>(null)
-  const [epoch, setEpoch] = useState(0)
   const evolveKey = useRef('')
   const hatchKey = useRef(pet.seenHatchSerial)
 
@@ -39,9 +37,8 @@ export function PetScreen() {
   }, [tab, active])
 
   const { status, heard, fault } = useRecognizer({
-    active: evolve == null && hatch == null,
+    active: true,
     targets: offer,
-    epoch,
     onMatch: (word) => reward(word),
     onWrong: () => {
       sfx.tryAgain()
@@ -89,7 +86,6 @@ export function PetScreen() {
       setFly(null)
       setHearts(false)
       setOffer((current) => replaceOne(current, word, tab === 'feed' ? FOODS : OUTFITS))
-      setEpoch((value) => value + 1)
     }, 1400)
   }
 
@@ -133,6 +129,21 @@ export function PetScreen() {
 
       <div className="relative mx-4 h-80 rounded-[32px] border-[3px] border-[#4a3428] bg-gradient-to-b from-[#fff4c8] to-[#d9f6ff]">
         {hearts ? <FloatingHearts /> : null}
+        {evolve != null || hatch != null ? <StageSparkles /> : null}
+        {evolve != null || hatch != null ? (
+          <div className="pointer-events-none absolute top-[14%] left-1/2 z-[5] flex w-40 -translate-x-1/2 flex-col gap-1">
+            {evolve != null ? (
+              <p className="celebrate-ribbon" data-testid="evolve-banner">
+                进化啦！{meta.name}变成了{meta.stages[evolve - 1]}
+              </p>
+            ) : null}
+            {hatch != null ? (
+              <p className="celebrate-ribbon" data-testid="hatch-banner">
+                {hatch === 'treat' ? '星星点心！' : `孵出来啦！${PET_META[hatch].name}来陪你啦`}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
         <div className="pointer-events-none absolute inset-x-10 top-8 bottom-8" data-testid="pet-figure-wrap">
           <PetFigure id={active} stage={stage} equipped={body.equipped} mood={mood} />
         </div>
@@ -200,26 +211,6 @@ export function PetScreen() {
         })}
       </div>
 
-      {evolve != null ? (
-        <div className="fixed inset-0 z-40 grid place-items-center bg-[#4a3428]/45 p-6" data-testid="evolve-banner">
-          <Confetti />
-          <div className="card-pop relative px-8 py-6 text-center">
-            <p className="font-display text-5xl text-[#c4554a]">进化啦！</p>
-            <p className="mt-2 text-xl font-bold">
-              {meta.name}变成了{meta.stages[evolve - 1]}
-            </p>
-          </div>
-        </div>
-      ) : null}
-      {hatch != null ? (
-        <div className="fixed inset-0 z-40 grid place-items-center bg-[#4a3428]/45 p-6" data-testid="hatch-banner">
-          <Confetti />
-          <div className="card-pop relative px-8 py-6 text-center">
-            <p className="font-display text-5xl text-[#1f8a78]">{hatch === 'treat' ? '星星点心！' : '孵出来啦！'}</p>
-            <p className="mt-2 text-xl font-bold">{hatch === 'treat' ? '小宠吃得好开心。' : `${PET_META[hatch].name}来陪你啦`}</p>
-          </div>
-        </div>
-      ) : null}
     </main>
   )
 }
@@ -245,6 +236,16 @@ function pick(pool: readonly string[], avoid: readonly string[]): string[] {
 function replaceOne(current: string[], used: string, pool: readonly string[]): string[] {
   const next = pool.find((word) => !current.includes(word) && word !== used) ?? used
   return current.map((word) => (word === used ? next : word))
+}
+
+function StageSparkles() {
+  return (
+    <div className="pointer-events-none absolute inset-x-[28%] top-[18%] bottom-[28%]" aria-hidden="true">
+      <span className="sparkle absolute top-2 left-2 text-2xl">✦</span>
+      <span className="sparkle absolute top-6 right-3 text-xl">✦</span>
+      <span className="sparkle absolute bottom-4 left-8 text-lg">✦</span>
+    </div>
+  )
 }
 
 function FloatingHearts() {
