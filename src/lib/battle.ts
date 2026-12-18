@@ -112,10 +112,10 @@ export function spellKind(round: number): 'rainbow' | 'stars' | 'fire' {
 export const PHASE_MS: Record<Exclude<Phase, 'speak' | 'victory' | 'defeat'>, number> = {
   intro: 720,
   'word-ok': 560,
-  casting: 1100,
-  'monster-hit': 900,
-  'monster-attack': 980,
-  'hero-hurt': 720,
+  casting: 1250,
+  'monster-hit': 820,
+  'monster-attack': 1250,
+  'hero-hurt': 640,
 }
 
 export const SPELL_NAME = {

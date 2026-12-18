@@ -2,7 +2,7 @@ import { useEffect, useReducer, useRef, useState } from 'react'
 import { Monster, Owl, Wizard } from '../art/Characters'
 import { Scenery } from '../art/Scenery'
 import { WordArt } from '../art/WordArt'
-import { AttackVisual, Bonk, Confetti, ImpactBurst, SparkleField, SpellVisual } from '../components/Fx'
+import { AttackVisual, Bonk, Confetti, ImpactBurst, SparkleField, SpellVisual, StrikeImpact } from '../components/Fx'
 import { Btn, Hearts, MicIcon, Modal, PhonicsWord, Stars } from '../components/Ui'
 import { nextStage, stageById, worldByLevel, type Stage } from '../data/stages'
 import { WORD_MAP, wordsFor } from '../data/words'
@@ -133,7 +133,7 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
     }
     setModeling(true)
     const run = async () => {
-      await speak(en, 0.92)
+      await speak(en, 0.96)
       await wait(260)
       if (!cancelled && tokenRef.current === token) {
         setModeling(false)
@@ -178,8 +178,10 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
 
   useEffect(() => {
     if (state.phase === 'word-ok') sfx.sparkle()
-    else if (state.phase === 'casting') sfx.spell()
-    else if (state.phase === 'monster-attack') sfx.boing()
+    else if (state.phase === 'casting') {
+      sfx.spell()
+      sfx.strike()
+    } else if (state.phase === 'monster-attack') sfx.strike()
     else if (state.phase === 'hero-hurt') sfx.heart()
     else if (state.phase === 'victory') sfx.victory()
     else if (state.phase === 'defeat') sfx.tryAgain()
@@ -196,7 +198,7 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
     setPaused(true)
     setHeardReady(false)
     const run = async () => {
-      await speak(en, 0.88)
+      await speak(en, 0.94)
       await wait(260)
       if (!cancelled && tokenRef.current === token) {
         setPaused(false)
@@ -273,7 +275,15 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
 
   const spell = spellKind(state.round)
   const wizardMood = state.phase === 'victory' ? 'win' : state.phase === 'hero-hurt' || state.phase === 'defeat' ? 'hurt' : state.phase === 'casting' || state.phase === 'word-ok' ? 'cast' : 'idle'
-  const wizardClass = state.phase === 'hero-hurt' || state.phase === 'defeat' ? 'shake' : state.phase === 'casting' ? 'cast-pop' : 'bob'
+  const wizardClass =
+    state.phase === 'casting'
+      ? 'hero-strike'
+      : state.phase === 'monster-attack'
+        ? 'hero-flinch'
+        : state.phase === 'hero-hurt' || state.phase === 'defeat'
+          ? 'knockback'
+          : 'bob'
+  const monsterClass = state.phase === 'casting' ? 'foe-flinch' : state.phase === 'monster-attack' ? 'foe-strike' : ''
   const monsterMood =
     state.phase === 'victory' || (state.phase === 'monster-hit' && state.monsterHp <= 0)
       ? 'down'
@@ -313,8 +323,10 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
         <section className="relative mx-3 min-h-[240px] overflow-hidden rounded-[32px] border-[3px] border-[#4a3428] bg-white/25 lg:mx-0 lg:h-full lg:min-h-0">
           <Scenery level={stage.level} />
           {(state.phase === 'casting' || state.phase === 'monster-hit') && <SpellVisual kind={spell} />}
+          {state.phase === 'casting' && <StrikeImpact side="foe" />}
           {state.phase === 'monster-hit' && <ImpactBurst />}
           {state.phase === 'monster-attack' && <AttackVisual kind={stage.attack} />}
+          {state.phase === 'monster-attack' && <StrikeImpact side="hero" />}
           {state.phase === 'hero-hurt' && <Bonk />}
           {state.phase === 'casting' && (
             <div className="pointer-events-none absolute inset-x-0 top-2 z-20 text-center" data-testid="spell-banner">
@@ -328,7 +340,13 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
             </div>
             <div className="grid grid-cols-2 items-end">
               <div>
-                <div className={`mx-auto h-40 w-40 sm:h-52 sm:w-52 ${wizardClass}`}>
+                <div className={`relative mx-auto h-40 w-40 sm:h-52 sm:w-52 ${wizardClass}`}>
+                  {state.phase === 'casting' ? (
+                    <svg viewBox="0 0 80 80" className="speed-lines absolute top-8 -left-3 h-16 w-16" aria-hidden="true">
+                      <path d="M6 22 H70 M2 40 H58 M12 58 H74" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" />
+                      <path d="M6 22 H70 M2 40 H58 M12 58 H74" fill="none" stroke="#7dcec0" strokeWidth="3" strokeLinecap="round" />
+                    </svg>
+                  ) : null}
                   <Wizard mood={wizardMood} />
                 </div>
                 <p className="mx-auto w-fit rounded-full bg-[#fff6e6] px-3 text-center font-display text-2xl text-[#4a3428]">诸葛亮</p>
@@ -339,8 +357,10 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
                     <span key={index} className={index < state.monsterHp ? 'pip pip-on' : 'pip'} />
                   ))}
                 </div>
-                <div className={`mx-auto h-40 w-40 sm:h-52 sm:w-52 ${stage.boss ? 'scale-110' : ''}`}>
-                  <Monster kind={stage.monster} mood={monsterMood} />
+                <div className={stage.boss ? 'origin-bottom scale-110' : ''}>
+                  <div className={`relative mx-auto h-40 w-40 sm:h-52 sm:w-52 ${monsterClass}`}>
+                    <Monster kind={stage.monster} mood={monsterMood} />
+                  </div>
                 </div>
                 <p className="mx-auto w-fit rounded-full bg-[#fff6e6] px-3 text-center font-display text-2xl text-[#4a3428]">{stage.monsterName}</p>
               </div>
@@ -410,7 +430,7 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
                 const token = ++tokenRef.current
                 setPaused(true)
                 setHeardReady(false)
-                void speak(word.en, 0.92)
+                void speak(word.en, 0.96)
                   .then(() => wait(260))
                   .finally(() => {
                     if (tokenRef.current === token && phaseRef.current === 'speak') {

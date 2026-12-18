@@ -112,7 +112,7 @@ function Practice({ word, onClose }: { word: Word; onClose: () => void }) {
 
   useEffect(() => {
     if (!save.settings.tts) return
-    void speak(word.en, 0.92)
+    void speak(word.en, 0.96)
     return () => cancelSpeak()
   }, [save.settings.tts, word.en])
 
@@ -138,7 +138,7 @@ function Practice({ word, onClose }: { word: Word; onClose: () => void }) {
           testId="listen"
           onClick={() => {
             setPaused(true)
-            void speak(word.en, 0.92).then(() => setPaused(false))
+            void speak(word.en, 0.96).then(() => setPaused(false))
           }}
         >
           听一听

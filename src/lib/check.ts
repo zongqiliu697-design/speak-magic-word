@@ -3,6 +3,7 @@ import { WORDS, VOCAB } from '../data/words'
 import { STAGES, isStageUnlocked } from '../data/stages'
 import { HERO_MAX, initialBattle, reduceBattle, starsForHearts } from './battle'
 import { ALIASES, matchesWord } from './match'
+import { rankVoice } from './speech'
 
 function assert(condition: boolean, message: string) {
   if (!condition) throw new Error(message)
@@ -152,6 +153,19 @@ function checkBattle() {
   assert(isStageUnlocked(STAGES[1], ['A1']), 'clearing A1 opens A2')
 }
 
+function checkVoices() {
+  const natural = rankVoice({ name: 'Google US English', lang: 'en-US' })
+  const neural = rankVoice({ name: 'Microsoft Aria Online (Natural)', lang: 'en-US' })
+  const compact = rankVoice({ name: 'eSpeak compact', lang: 'en-US' })
+  const samantha = rankVoice({ name: 'Samantha', lang: 'en-US' })
+  const enhanced = rankVoice({ name: 'Samantha (Enhanced)', lang: 'en-US' })
+  assert(neural > natural, 'a natural neural voice should outrank a plain one')
+  assert(natural > compact, 'a human English voice should outrank a robotic one')
+  assert(enhanced > samantha, 'an enhanced voice should outrank the plain one')
+  assert(rankVoice({ name: 'Ting-Ting', lang: 'zh-CN' }) < 0, 'non-English voices stay unused')
+}
+
+checkVoices()
 checkWords()
 checkAliases()
 checkMatch()

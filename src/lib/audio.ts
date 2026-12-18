@@ -98,6 +98,16 @@ class Sfx {
     })
   }
 
+  strike() {
+    this.play((ctx, now) => {
+      noise(ctx, now + 0.14, 0.16, 0.035)
+      const hit = now + 0.5
+      noise(ctx, hit, 0.08, 0.1)
+      tone(ctx, 196, hit, 0.14, 'triangle', 0.1)
+      tone(ctx, 740, hit + 0.01, 0.07, 'sine', 0.035)
+    })
+  }
+
   boing() {
     this.play((ctx, now) => {
       const osc = ctx.createOscillator()

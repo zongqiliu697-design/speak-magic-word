@@ -122,6 +122,16 @@ export function Bonk() {
   return <p className="bonk font-display" data-testid="hero-bonk">哎呀！</p>
 }
 
+export function StrikeImpact({ side }: { side: 'hero' | 'foe' }) {
+  return (
+    <div className={`strike-impact strike-impact-${side}`} data-testid={`strike-${side}`} aria-hidden="true">
+      <span className="strike-flash" />
+      <span className="strike-ring" />
+      <span className="strike-star" />
+    </div>
+  )
+}
+
 function AttackPiece({ kind }: { kind: AttackKind }) {
   if (kind === 'leaf') {
     return (
@@ -164,14 +174,25 @@ function AttackPiece({ kind }: { kind: AttackKind }) {
 }
 
 export function AttackVisual({ kind }: { kind: AttackKind }) {
-  const tops = [46, 58, 68, 52, 62]
+  const bits = [
+    { dx: '-78px', dy: '-52px', rot: '-36deg' },
+    { dx: '-8px', dy: '-86px', rot: '8deg' },
+    { dx: '62px', dy: '-28px', rot: '42deg' },
+    { dx: '-70px', dy: '18px', rot: '-56deg' },
+    { dx: '28px', dy: '34px', rot: '18deg' },
+  ]
   return (
     <div className="pointer-events-none absolute inset-0 z-20" data-testid="monster-attack">
-      {tops.map((top, index) => (
+      {bits.map((bit, index) => (
         <div
-          key={top}
-          className="volley"
-          style={{ top: `${top}%`, animationDelay: `${index * 0.07}s`, ['--dy' as string]: `${(index - 2) * 18}px`, ['--rot' as string]: `${-28 + index * 12}deg` }}
+          key={bit.dx}
+          className="splash"
+          style={{
+            animationDelay: `${0.48 + index * 0.03}s`,
+            ['--dx' as string]: bit.dx,
+            ['--dy' as string]: bit.dy,
+            ['--rot' as string]: bit.rot,
+          }}
         >
           <AttackPiece kind={kind} />
         </div>

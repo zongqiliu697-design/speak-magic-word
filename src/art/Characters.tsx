@@ -520,7 +520,7 @@ const ART: Record<MonsterKind, (down: boolean) => ReactNode> = {
 }
 
 export function Monster({ kind, mood = 'idle' }: { kind: MonsterKind; mood?: 'idle' | 'hit' | 'attack' | 'down' }) {
-  const motion = mood === 'hit' ? 'hit-slam' : mood === 'attack' ? 'lunge' : mood === 'down' ? 'monster-down' : 'bob'
+  const motion = mood === 'hit' ? 'hit-slam' : mood === 'down' ? 'monster-down' : mood === 'attack' ? '' : 'bob'
   const down = mood === 'down' || mood === 'hit'
   return (
     <div className={`relative h-full w-full ${motion}`}>

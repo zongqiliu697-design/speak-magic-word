@@ -25,15 +25,33 @@ export function warmVoices() {
   }
 }
 
-function pickVoice(): SpeechSynthesisVoice | null {
-  const synth = window.speechSynthesis
-  if (!synth) return null
-  const voices = synth.getVoices()
-  return (
-    voices.find((voice) => voice.lang.toLowerCase().startsWith('en-us')) ??
-    voices.find((voice) => voice.lang.toLowerCase().startsWith('en')) ??
-    null
-  )
+const ROBOT = /espeak|compact|android|zarvox|albert|fred|bad news|bells|boing|whisper|superstar|trinoids|pipe organ|bahh|cellos|good news|wobble|junior/
+
+export function rankVoice(voice: { name: string; lang: string; default?: boolean }): number {
+  const name = voice.name.toLowerCase()
+  const lang = voice.lang.toLowerCase().replace('_', '-')
+  if (!lang.startsWith('en')) return -100
+  let score = lang.startsWith('en-us') ? 40 : lang.startsWith('en-gb') ? 24 : 12
+  if (/neural|natural|premium|enhanced|wavenet|studio/.test(name)) score += 70
+  if (name.includes('google') && /english|us/.test(name)) score += 48
+  if (/samantha|karen|moira|serena|allison|ava|jenny|aria|sonia|libby|daniel|susan|fiona|kate/.test(name)) score += 32
+  if (ROBOT.test(name)) score -= 80
+  if (voice.default) score += 3
+  return score
+}
+
+function chooseVoice(): SpeechSynthesisVoice | null {
+  const voices = window.speechSynthesis?.getVoices() ?? []
+  let best: SpeechSynthesisVoice | null = null
+  let bestScore = -Infinity
+  for (const voice of voices) {
+    const score = rankVoice(voice)
+    if (score > bestScore) {
+      best = voice
+      bestScore = score
+    }
+  }
+  return bestScore > -100 ? best : null
 }
 
 export function cancelSpeak() {
@@ -45,10 +63,10 @@ export function cancelSpeak() {
   }
 }
 
-export function speak(text: string, rate = 0.92): Promise<void> {
+export function speak(text: string, rate = 0.96): Promise<void> {
   return new Promise((resolve) => {
     const synth = window.speechSynthesis
-    if (!synth) {
+    if (!synth || !text) {
       resolve()
       return
     }
@@ -58,37 +76,55 @@ export function speak(text: string, rate = 0.92): Promise<void> {
     } catch {
       /* ignore */
     }
-    const utterance = new SpeechSynthesisUtterance(text)
-    utterance.lang = 'en-US'
-    utterance.rate = rate
-    utterance.pitch = 1.08
-    utterance.volume = 1
-    const voice = pickVoice()
-    if (voice) utterance.voice = voice
-    let done = false
-    const finish = () => {
-      if (done) return
-      done = true
-      window.clearTimeout(timer)
-      resolve()
-    }
-    utterance.onend = finish
-    utterance.onerror = finish
-    const timer = window.setTimeout(() => {
-      if (mine === generation) {
-        try {
-          synth.cancel()
-        } catch {
-          /* ignore */
-        }
+    let started = false
+    const start = () => {
+      if (started || mine !== generation) {
+        if (!started) resolve()
+        return
       }
-      finish()
-    }, Math.min(4200, 1000 + text.length * 280))
-    try {
-      synth.resume()
-      synth.speak(utterance)
-    } catch {
-      finish()
+      started = true
+      const utterance = new SpeechSynthesisUtterance(text)
+      utterance.lang = 'en-US'
+      utterance.rate = rate
+      utterance.pitch = 1
+      utterance.volume = 1
+      const voice = chooseVoice()
+      if (voice) utterance.voice = voice
+      let done = false
+      const finish = () => {
+        if (done) return
+        done = true
+        window.clearTimeout(timer)
+        resolve()
+      }
+      utterance.onend = finish
+      utterance.onerror = finish
+      const timer = window.setTimeout(() => {
+        if (mine === generation) {
+          try {
+            synth.cancel()
+          } catch {
+            /* ignore */
+          }
+        }
+        finish()
+      }, Math.min(4800, 1200 + text.length * 320))
+      try {
+        synth.resume()
+        synth.speak(utterance)
+      } catch {
+        finish()
+      }
+    }
+    if (synth.getVoices().length === 0) {
+      const kick = () => {
+        synth.removeEventListener('voiceschanged', kick)
+        window.setTimeout(start, 30)
+      }
+      synth.addEventListener('voiceschanged', kick)
+      window.setTimeout(kick, 250)
+    } else {
+      window.setTimeout(start, 40)
     }
   })
 }
@@ -108,9 +144,9 @@ export async function speakSlow(
   for (let index = 0; index < chunks.length; index += 1) {
     if (!still()) return
     onChunk(index)
-    await speak(chunks[index], 0.55)
+    await speak(chunks[index], 0.82)
   }
   onChunk(null)
   if (!still()) return
-  await speak(word, 0.64)
+  await speak(word, 0.92)
 }
