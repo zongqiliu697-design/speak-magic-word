@@ -6,43 +6,51 @@ const INK = '#5c4638'
 function Paints({ id, light, deep }: { id: string; light: string; deep: string }) {
   return (
     <defs>
-      <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stopColor={light} />
+      <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#fff" />
+        <stop offset="22%" stopColor={light} />
         <stop offset="100%" stopColor={deep} />
       </linearGradient>
-      <radialGradient id={`${id}-skin`} cx="36%" cy="30%" r="72%">
-        <stop offset="0%" stopColor="#fff1e4" />
-        <stop offset="55%" stopColor="#ffd2b4" />
-        <stop offset="100%" stopColor="#f3b48e" />
+      <radialGradient id={`${id}-skin`} cx="32%" cy="28%" r="75%">
+        <stop offset="0%" stopColor="#fff8f2" />
+        <stop offset="46%" stopColor="#ffd4b8" />
+        <stop offset="100%" stopColor="#efaa86" />
       </radialGradient>
     </defs>
   )
 }
 
 function Face({ x, y, down = false, s = 1 }: { x: number; y: number; down?: boolean; s?: number }) {
-  const g = 14 * s
+  const g = 16 * s
   if (down) {
     return (
-      <g fill="none" stroke={INK} strokeWidth={2.6 * s} strokeLinecap="round">
-        <path d={`M${x - g} ${y - 2 * s} q ${7 * s} ${8 * s} ${14 * s} 0`} />
-        <path d={`M${x + 1 * s} ${y - 2 * s} q ${7 * s} ${8 * s} ${14 * s} 0`} />
-        <path d={`M${x - 7 * s} ${y + 16 * s} q ${8 * s} ${5 * s} ${16 * s} 0`} />
+      <g>
+        <path d={`M${x - g - 2 * s} ${y} q ${9 * s} ${10 * s} ${18 * s} 0`} fill="none" stroke={INK} strokeWidth={3 * s} strokeLinecap="round" />
+        <path d={`M${x + g - 16 * s} ${y} q ${9 * s} ${10 * s} ${18 * s} 0`} fill="none" stroke={INK} strokeWidth={3 * s} strokeLinecap="round" />
+        <path d={`M${x - 8 * s} ${y + 18 * s} q ${8 * s} ${6 * s} ${16 * s} 0`} fill="none" stroke={INK} strokeWidth={2.4 * s} strokeLinecap="round" />
+        <ellipse cx={x - g - 6 * s} cy={y + 10 * s} rx={6 * s} ry={3 * s} fill="#ff9eb5" opacity="0.85" />
+        <ellipse cx={x + g + 6 * s} cy={y + 10 * s} rx={6 * s} ry={3 * s} fill="#ff9eb5" opacity="0.85" />
       </g>
     )
   }
   return (
     <g>
-      <path d={`M${x - g - 4} ${y - 13 * s} q ${7 * s} -6 ${13 * s} 1`} fill="none" stroke={INK} strokeWidth={2 * s} strokeLinecap="round" />
-      <path d={`M${x + g + 4} ${y - 13 * s} q ${-7 * s} -6 ${-13 * s} 1`} fill="none" stroke={INK} strokeWidth={2 * s} strokeLinecap="round" />
-      <ellipse cx={x - g} cy={y} rx={8.4 * s} ry={10 * s} fill="#fff" stroke={INK} strokeWidth={2.1 * s} />
-      <ellipse cx={x + g} cy={y} rx={8.4 * s} ry={10 * s} fill="#fff" stroke={INK} strokeWidth={2.1 * s} />
-      <ellipse cx={x - g + 0.8 * s} cy={y + 1.4 * s} rx={4.3 * s} ry={5 * s} fill="#3a2a24" />
-      <ellipse cx={x + g + 0.8 * s} cy={y + 1.4 * s} rx={4.3 * s} ry={5 * s} fill="#3a2a24" />
-      <circle cx={x - g - 1.2 * s} cy={y - 2.2 * s} r={2.3 * s} fill="#fff" />
-      <circle cx={x + g - 1.2 * s} cy={y - 2.2 * s} r={2.3 * s} fill="#fff" />
-      <ellipse cx={x - g - 10 * s} cy={y + 9 * s} rx={6 * s} ry={3 * s} fill="#ffb4c8" opacity="0.75" />
-      <ellipse cx={x + g + 10 * s} cy={y + 9 * s} rx={6 * s} ry={3 * s} fill="#ffb4c8" opacity="0.75" />
-      <path d={`M${x - 7 * s} ${y + 15 * s} Q ${x} ${y + 23 * s} ${x + 8 * s} ${y + 15 * s}`} fill="#ff8b86" stroke={INK} strokeWidth={1.8 * s} strokeLinejoin="round" />
+      <path d={`M${x - g - 6 * s} ${y - 16 * s} q ${8 * s} -8 ${16 * s} 1`} fill="none" stroke={INK} strokeWidth={2.6 * s} strokeLinecap="round" />
+      <path d={`M${x + g + 6 * s} ${y - 16 * s} q ${-8 * s} -8 ${-16 * s} 1`} fill="none" stroke={INK} strokeWidth={2.6 * s} strokeLinecap="round" />
+      <ellipse cx={x - g} cy={y} rx={11.5 * s} ry={14 * s} fill="#fff" stroke={INK} strokeWidth={2.6 * s} />
+      <ellipse cx={x + g} cy={y} rx={11.5 * s} ry={14 * s} fill="#fff" stroke={INK} strokeWidth={2.6 * s} />
+      <ellipse cx={x - g + 0.4 * s} cy={y + 0.6 * s} rx={6.6 * s} ry={8 * s} fill="#e8a15a" />
+      <ellipse cx={x + g + 0.4 * s} cy={y + 0.6 * s} rx={6.6 * s} ry={8 * s} fill="#e8a15a" />
+      <ellipse cx={x - g + 1.1 * s} cy={y + 1.6 * s} rx={3.6 * s} ry={4.5 * s} fill="#241810" />
+      <ellipse cx={x + g + 1.1 * s} cy={y + 1.6 * s} rx={3.6 * s} ry={4.5 * s} fill="#241810" />
+      <circle cx={x - g - 2.8 * s} cy={y - 4.4 * s} r={3.5 * s} fill="#fff" />
+      <circle cx={x + g - 2.8 * s} cy={y - 4.4 * s} r={3.5 * s} fill="#fff" />
+      <circle cx={x - g + 2.4 * s} cy={y + 3.6 * s} r={1.6 * s} fill="#fff" />
+      <circle cx={x + g + 2.4 * s} cy={y + 3.6 * s} r={1.6 * s} fill="#fff" />
+      <ellipse cx={x - g - 12 * s} cy={y + 12 * s} rx={7 * s} ry={3.6 * s} fill="#ff8fab" opacity="0.82" />
+      <ellipse cx={x + g + 12 * s} cy={y + 12 * s} rx={7 * s} ry={3.6 * s} fill="#ff8fab" opacity="0.82" />
+      <path d={`M${x - 8 * s} ${y + 16 * s} Q ${x} ${y + 26 * s} ${x + 9 * s} ${y + 16 * s}`} fill="#ff7d86" stroke={INK} strokeWidth={2 * s} strokeLinejoin="round" />
+      <path d={`M${x - 3 * s} ${y + 18.5 * s} Q ${x} ${y + 22 * s} ${x + 3.5 * s} ${y + 18.5 * s}`} fill="#fff" opacity="0.55" />
     </g>
   )
 }
@@ -83,8 +91,10 @@ function Goose({ down }: { down: boolean }) {
         <path d="M156 44 q 7 6 14 0" fill="none" stroke={INK} strokeWidth="2.2" />
       ) : (
         <>
-          <circle cx="172" cy="44" r="5" fill="#2b211c" />
-          <circle cx="170" cy="42" r="1.8" fill="#fff" />
+          <circle cx="172" cy="46" r="8" fill="#e8a15a" />
+          <circle cx="173" cy="47" r="4.2" fill="#241810" />
+          <circle cx="169" cy="43" r="2.6" fill="#fff" />
+          <circle cx="174" cy="48" r="1.2" fill="#fff" />
         </>
       )}
       <path d="M180 48 L 200 40 L 182 62 Z" fill="#f08a24" stroke={INK} strokeWidth="2" />
@@ -102,7 +112,7 @@ function Melon({ down }: { down: boolean }) {
       <path d="M58 140 Q 34 150 40 128" fill="none" stroke="#7dce6a" strokeWidth="10" strokeLinecap="round" />
       <path d="M142 140 Q 166 150 160 128" fill="none" stroke="#7dce6a" strokeWidth="10" strokeLinecap="round" />
       <ellipse cx="100" cy="124" rx="52" ry="62" fill="url(#melon)" stroke={INK} strokeWidth="2.6" />
-      <path d="M78 78 Q 100 70 122 78 M 74 110 Q 100 100 126 110 M 76 150 Q 100 140 124 150" fill="none" stroke="#fff" strokeWidth="3" opacity="0.55" strokeLinecap="round" />
+      <path d="M70 96 Q 82 88 88 100 M 112 100 Q 118 88 130 96" fill="none" stroke="#fff" strokeWidth="3" opacity="0.55" strokeLinecap="round" />
       <path d="M100 62 C 112 36 132 30 128 48 C 118 44 108 52 100 64 Z" fill="#ffd86a" stroke={INK} strokeWidth="2" />
       <path d="M100 64 C 84 40 78 28 92 24 C 96 40 100 52 100 64 Z" fill="#43c56e" stroke={INK} strokeWidth="1.8" />
       <Face x={100} y={124} down={down} s={0.9} />
@@ -175,8 +185,10 @@ function Fishlet({ down }: { down: boolean }) {
         <path d="M138 110 q 8 7 16 0" fill="none" stroke={INK} strokeWidth="2.4" />
       ) : (
         <>
-          <circle cx="151" cy="112" r="6.2" fill="#2b211c" />
-          <circle cx="148.4" cy="109.4" r="2.2" fill="#fff" />
+          <circle cx="152" cy="112" r="8" fill="#e8a15a" />
+          <circle cx="153" cy="113" r="4.2" fill="#241810" />
+          <circle cx="149" cy="109" r="2.6" fill="#fff" />
+          <circle cx="154" cy="114" r="1.2" fill="#fff" />
         </>
       )}
       <path d="M164 122 Q 186 132 172 146" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" />

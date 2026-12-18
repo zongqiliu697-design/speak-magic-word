@@ -7,14 +7,15 @@ const INK = '#5c4638'
 function Paints({ id, light, deep }: { id: string; light: string; deep: string }) {
   return (
     <defs>
-      <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stopColor={light} />
+      <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#fff" />
+        <stop offset="22%" stopColor={light} />
         <stop offset="100%" stopColor={deep} />
       </linearGradient>
-      <radialGradient id={`${id}-skin`} cx="36%" cy="30%" r="72%">
-        <stop offset="0%" stopColor="#fff1e4" />
-        <stop offset="55%" stopColor="#ffd2b4" />
-        <stop offset="100%" stopColor="#f3b48e" />
+      <radialGradient id={`${id}-skin`} cx="32%" cy="28%" r="75%">
+        <stop offset="0%" stopColor="#fff8f2" />
+        <stop offset="46%" stopColor="#ffd4b8" />
+        <stop offset="100%" stopColor="#efaa86" />
       </radialGradient>
       <linearGradient id={`${id}-fan`} x1="0" y1="1" x2="0" y2="0">
         <stop offset="0%" stopColor="#f4e2b8" />
@@ -26,33 +27,36 @@ function Paints({ id, light, deep }: { id: string; light: string; deep: string }
 }
 
 function Face({ x, y, down = false, s = 1 }: { x: number; y: number; down?: boolean; s?: number }) {
-  const g = 14 * s
+  const g = 16 * s
   if (down) {
     return (
-      <g fill="none" stroke={INK} strokeWidth={2.6 * s} strokeLinecap="round">
-        <path d={`M${x - g} ${y - 2 * s} q ${7 * s} ${8 * s} ${14 * s} 0`} />
-        <path d={`M${x + 1 * s} ${y - 2 * s} q ${7 * s} ${8 * s} ${14 * s} 0`} />
-        <path d={`M${x - 7 * s} ${y + 16 * s} q ${8 * s} ${5 * s} ${16 * s} 0`} />
-        <ellipse cx={x - g - 8 * s} cy={y + 8 * s} rx={5 * s} ry={2.6 * s} fill="#ffb4c8" stroke="none" opacity="0.7" />
-        <ellipse cx={x + g + 8 * s} cy={y + 8 * s} rx={5 * s} ry={2.6 * s} fill="#ffb4c8" stroke="none" opacity="0.7" />
+      <g>
+        <path d={`M${x - g - 2 * s} ${y} q ${9 * s} ${10 * s} ${18 * s} 0`} fill="none" stroke={INK} strokeWidth={3 * s} strokeLinecap="round" />
+        <path d={`M${x + g - 16 * s} ${y} q ${9 * s} ${10 * s} ${18 * s} 0`} fill="none" stroke={INK} strokeWidth={3 * s} strokeLinecap="round" />
+        <path d={`M${x - 8 * s} ${y + 18 * s} q ${8 * s} ${6 * s} ${16 * s} 0`} fill="none" stroke={INK} strokeWidth={2.4 * s} strokeLinecap="round" />
+        <ellipse cx={x - g - 6 * s} cy={y + 10 * s} rx={6 * s} ry={3 * s} fill="#ff9eb5" opacity="0.85" />
+        <ellipse cx={x + g + 6 * s} cy={y + 10 * s} rx={6 * s} ry={3 * s} fill="#ff9eb5" opacity="0.85" />
       </g>
     )
   }
   return (
     <g>
-      <path d={`M${x - g - 4} ${y - 13 * s} q ${7 * s} -6 ${13 * s} 1`} fill="none" stroke={INK} strokeWidth={2 * s} strokeLinecap="round" />
-      <path d={`M${x + g + 4} ${y - 13 * s} q ${-7 * s} -6 ${-13 * s} 1`} fill="none" stroke={INK} strokeWidth={2 * s} strokeLinecap="round" />
-      <ellipse cx={x - g} cy={y} rx={8.4 * s} ry={10 * s} fill="#fff" stroke={INK} strokeWidth={2.1 * s} />
-      <ellipse cx={x + g} cy={y} rx={8.4 * s} ry={10 * s} fill="#fff" stroke={INK} strokeWidth={2.1 * s} />
-      <ellipse cx={x - g + 0.8 * s} cy={y + 1.4 * s} rx={4.3 * s} ry={5 * s} fill="#3a2a24" />
-      <ellipse cx={x + g + 0.8 * s} cy={y + 1.4 * s} rx={4.3 * s} ry={5 * s} fill="#3a2a24" />
-      <circle cx={x - g - 1.2 * s} cy={y - 2.2 * s} r={2.3 * s} fill="#fff" />
-      <circle cx={x + g - 1.2 * s} cy={y - 2.2 * s} r={2.3 * s} fill="#fff" />
-      <circle cx={x - g + 2.2 * s} cy={y + 2.4 * s} r={1.1 * s} fill="#fff" opacity="0.9" />
-      <circle cx={x + g + 2.2 * s} cy={y + 2.4 * s} r={1.1 * s} fill="#fff" opacity="0.9" />
-      <ellipse cx={x - g - 10 * s} cy={y + 9 * s} rx={6 * s} ry={3 * s} fill="#ffb4c8" opacity="0.75" />
-      <ellipse cx={x + g + 10 * s} cy={y + 9 * s} rx={6 * s} ry={3 * s} fill="#ffb4c8" opacity="0.75" />
-      <path d={`M${x - 7 * s} ${y + 15 * s} Q ${x} ${y + 23 * s} ${x + 8 * s} ${y + 15 * s}`} fill="#ff8b86" stroke={INK} strokeWidth={1.8 * s} strokeLinejoin="round" />
+      <path d={`M${x - g - 6 * s} ${y - 16 * s} q ${8 * s} -8 ${16 * s} 1`} fill="none" stroke={INK} strokeWidth={2.6 * s} strokeLinecap="round" />
+      <path d={`M${x + g + 6 * s} ${y - 16 * s} q ${-8 * s} -8 ${-16 * s} 1`} fill="none" stroke={INK} strokeWidth={2.6 * s} strokeLinecap="round" />
+      <ellipse cx={x - g} cy={y} rx={11.5 * s} ry={14 * s} fill="#fff" stroke={INK} strokeWidth={2.6 * s} />
+      <ellipse cx={x + g} cy={y} rx={11.5 * s} ry={14 * s} fill="#fff" stroke={INK} strokeWidth={2.6 * s} />
+      <ellipse cx={x - g + 0.4 * s} cy={y + 0.6 * s} rx={6.6 * s} ry={8 * s} fill="#e8a15a" />
+      <ellipse cx={x + g + 0.4 * s} cy={y + 0.6 * s} rx={6.6 * s} ry={8 * s} fill="#e8a15a" />
+      <ellipse cx={x - g + 1.1 * s} cy={y + 1.6 * s} rx={3.6 * s} ry={4.5 * s} fill="#241810" />
+      <ellipse cx={x + g + 1.1 * s} cy={y + 1.6 * s} rx={3.6 * s} ry={4.5 * s} fill="#241810" />
+      <circle cx={x - g - 2.8 * s} cy={y - 4.4 * s} r={3.5 * s} fill="#fff" />
+      <circle cx={x + g - 2.8 * s} cy={y - 4.4 * s} r={3.5 * s} fill="#fff" />
+      <circle cx={x - g + 2.4 * s} cy={y + 3.6 * s} r={1.6 * s} fill="#fff" />
+      <circle cx={x + g + 2.4 * s} cy={y + 3.6 * s} r={1.6 * s} fill="#fff" />
+      <ellipse cx={x - g - 12 * s} cy={y + 12 * s} rx={7 * s} ry={3.6 * s} fill="#ff8fab" opacity="0.82" />
+      <ellipse cx={x + g + 12 * s} cy={y + 12 * s} rx={7 * s} ry={3.6 * s} fill="#ff8fab" opacity="0.82" />
+      <path d={`M${x - 8 * s} ${y + 16 * s} Q ${x} ${y + 26 * s} ${x + 9 * s} ${y + 16 * s}`} fill="#ff7d86" stroke={INK} strokeWidth={2 * s} strokeLinejoin="round" />
+      <path d={`M${x - 3 * s} ${y + 18.5 * s} Q ${x} ${y + 22 * s} ${x + 3.5 * s} ${y + 18.5 * s}`} fill="#fff" opacity="0.55" />
     </g>
   )
 }
@@ -92,7 +96,7 @@ export function Wizard({ mood = 'idle' }: { mood?: 'idle' | 'cast' | 'hurt' | 'w
     <svg viewBox="0 0 200 250" className="h-full w-full overflow-visible" aria-label="诸葛亮" role="img">
       <Paints id="zhuge" light="#fffdf8" deep="#d7efe6" />
       <ellipse cx="100" cy="238" rx="54" ry="7" fill="#5c463826" />
-      <path d="M64 150 C 40 196 50 228 70 236 H 130 C 150 228 160 196 136 150 C 122 166 110 174 100 174 C 90 174 78 166 64 150 Z" fill="url(#zhuge)" stroke={INK} strokeWidth="2.6" />
+      <path d="M58 146 C 32 186 46 234 74 242 H 126 C 154 234 168 186 142 146 C 126 166 112 176 100 176 C 88 176 74 166 58 146 Z" fill="url(#zhuge)" stroke={INK} strokeWidth="3" />
       <path d="M86 160 L 80 234 H 120 L 114 160 Z" fill="#c9efe4" />
       <path d="M90 176 Q 100 168 110 176 Q 104 184 100 196 Q 96 184 90 176 Z" fill="#fff" stroke="#1f8a78" strokeWidth="1.8" />
       <path d="M72 198 q 8 -10 14 0 q 6 -8 12 0" fill="none" stroke="#7dcec0" strokeWidth="1.7" strokeLinecap="round" />
@@ -118,15 +122,16 @@ export function Wizard({ mood = 'idle' }: { mood?: 'idle' | 'cast' | 'hurt' | 'w
           <path d="M182 66 Q 208 58 202 38" />
         </g>
       ) : null}
-      <ellipse cx="86" cy="118" rx="16" ry="10" fill="#fff" opacity="0.28" />
-      <circle cx="100" cy="104" r="38" fill="url(#zhuge-skin)" stroke={INK} strokeWidth="2.6" />
-      <path d="M66 100 Q 62 70 100 64 Q 138 70 134 100 Q 122 84 100 80 Q 78 84 66 100 Z" fill="#3a2a24" />
-      <path d="M60 98 C 72 54 128 54 140 98 C 126 74 112 66 100 66 C 88 66 74 74 60 98 Z" fill="#f7f3ea" stroke={INK} strokeWidth="2.4" />
-      <path d="M74 92 Q 100 74 126 92" fill="none" stroke="#1f8a78" strokeWidth="6" strokeLinecap="round" />
-      <circle cx="100" cy="66" r="5" fill="#2f9d86" stroke={INK} strokeWidth="1.7" />
-      <circle cx="98.5" cy="64.5" r="1.5" fill="#fff" opacity="0.8" />
-      <path d="M80 98 Q 90 90 98 100" fill="#3a2a24" />
-      <path d="M102 100 Q 110 90 120 98" fill="#3a2a24" />
+      <ellipse cx="78" cy="188" rx="16" ry="22" fill="#fff" opacity="0.28" />
+      <circle cx="100" cy="98" r="48" fill="url(#zhuge-skin)" stroke={INK} strokeWidth="3" />
+      <ellipse cx="78" cy="84" rx="14" ry="10" fill="#fff" opacity="0.45" />
+      <path d="M58 96 Q 54 58 100 52 Q 146 58 142 96 Q 128 76 100 70 Q 72 76 58 96 Z" fill="#3a2a24" />
+      <path d="M52 94 C 66 40 134 40 148 94 C 132 66 116 56 100 56 C 84 56 68 66 52 94 Z" fill="#f7f3ea" stroke={INK} strokeWidth="3" />
+      <path d="M68 86 Q 100 64 132 86" fill="none" stroke="#1f8a78" strokeWidth="7" strokeLinecap="round" />
+      <circle cx="100" cy="54" r="6" fill="#2f9d86" stroke={INK} strokeWidth="1.8" />
+      <circle cx="98" cy="52" r="1.8" fill="#fff" />
+      <path d="M74 94 Q 86 84 96 96" fill="#3a2a24" />
+      <path d="M104 96 Q 114 84 126 94" fill="#3a2a24" />
       {hurt ? (
         <g fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round">
           <path d="M78 110 q 8 7 15 0" />
@@ -135,40 +140,51 @@ export function Wizard({ mood = 'idle' }: { mood?: 'idle' | 'cast' | 'hurt' | 'w
         </g>
       ) : mood === 'win' ? (
         <g>
-          <path d="M76 108 q 9 -8 16 0" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" />
-          <path d="M108 108 q 9 -8 16 0" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" />
-          <path d="M86 124 Q 100 140 114 124" fill="#ff8b86" stroke={INK} strokeWidth="2" />
+          <path d="M70 104 q 10 -10 18 0" fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+          <path d="M112 104 q 10 -10 18 0" fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+          <path d="M82 124 Q 100 144 118 124" fill="#ff8b86" stroke={INK} strokeWidth="2.2" />
         </g>
       ) : (
-        <Face x={100} y={110} s={1.05} />
+        <Face x={100} y={112} s={0.92} />
       )}
-      <path d="M90 130 Q 100 136 110 130" fill="none" stroke="#3a2a24" strokeWidth="2.2" strokeLinecap="round" />
-      <path d="M96 133 L 100 148 L 104 133 Z" fill="#3a2a24" />
+      <path d="M86 132 Q 100 140 114 132" fill="none" stroke="#3a2a24" strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M94 136 L 100 152 L 106 136 Z" fill="#3a2a24" />
     </svg>
   )
 }
 
 export function Owl({ mood = 'idle' }: { mood?: 'idle' | 'cheer' | 'think' | 'oops' }) {
   const tilt = mood === 'oops' ? 8 : mood === 'cheer' ? -6 : 0
+  const wink = mood === 'think'
   return (
     <svg viewBox="0 0 180 170" className="h-full w-full overflow-visible" aria-label="小鹤" role="img">
-      <Paints id="crane" light="#ffffff" deep="#f3f0ea" />
-      <ellipse cx="90" cy="158" rx="34" ry="6" fill="#5c463822" />
-      <g style={{ transform: `rotate(${tilt}deg)`, transformOrigin: '90px 112px' }}>
-        <path d="M68 120 C 40 132 36 112 56 106 C 46 118 56 126 72 118 Z" fill="#2c2420" stroke={INK} strokeWidth="2" />
-        <ellipse cx="92" cy="116" rx="34" ry="26" fill="url(#crane)" stroke={INK} strokeWidth="2.4" />
-        <path d="M82 106 C 50 98 42 124 74 132 C 70 118 76 110 82 106 Z" fill="#fff" stroke={INK} strokeWidth="2" />
-        <path d="M52 112 C 44 122 50 130 68 128 C 58 120 54 114 52 112 Z" fill="#2c2420" />
-        <path d="M102 106 C 134 98 142 124 110 132 C 114 118 108 110 102 106 Z" fill="#fff" stroke={INK} strokeWidth="2" />
-        <path d="M132 112 C 140 122 134 130 116 128 C 126 120 130 114 132 112 Z" fill="#2c2420" />
-        <path d="M84 100 C 82 64 102 40 124 28 C 134 24 140 34 132 40 C 114 52 102 74 100 104 Z" fill="#fffdf8" stroke={INK} strokeWidth="2.3" />
-        <path d="M112 42 C 120 34 128 36 126 46 C 118 58 110 78 112 96 C 104 78 104 54 112 42 Z" fill="#2c2420" />
-        <ellipse cx="128" cy="28" rx="12" ry="10" fill="#fff" stroke={INK} strokeWidth="2.2" />
-        <ellipse cx="126" cy="18" rx="7" ry="4.5" fill="#e23b4a" stroke={INK} strokeWidth="1.5" />
-        <path d="M136 26 L 158 20 L 142 34 Z" fill="#f08a24" stroke={INK} strokeWidth="1.8" />
-        <circle cx="130" cy="27" r="1.8" fill="#2b211c" />
-        <path d="M78 134 L 68 154 M 104 136 L 116 154" stroke="#f08a24" strokeWidth="3" strokeLinecap="round" />
-        <path d="M60 154 H 76 M 106 154 H 126" stroke="#f08a24" strokeWidth="2.6" strokeLinecap="round" />
+      <Paints id="crane" light="#ffffff" deep="#f4f1ea" />
+      <ellipse cx="86" cy="158" rx="40" ry="7" fill="#5c463822" />
+      <g style={{ transform: `rotate(${tilt}deg)`, transformOrigin: '86px 118px' }}>
+        <path d="M70 112 C 28 128 22 100 52 96 C 36 112 50 124 72 114 Z" fill="#2c2420" stroke={INK} strokeWidth="2.4" />
+        <path d="M108 108 C 150 96 156 126 128 132 C 140 116 126 106 108 108 Z" fill="#2c2420" stroke={INK} strokeWidth="2.4" />
+        <ellipse cx="86" cy="116" rx="42" ry="32" fill="url(#crane)" stroke={INK} strokeWidth="3" />
+        <ellipse cx="80" cy="120" rx="22" ry="16" fill="#fff" opacity="0.72" />
+        <path d="M96 100 C 104 78 112 62 118 52 L 136 62 C 126 78 116 98 108 112 Z" fill="#fffdf8" stroke={INK} strokeWidth="2.6" />
+        <circle cx="122" cy="48" r="28" fill="#fffdf8" stroke={INK} strokeWidth="3" />
+        <ellipse cx="114" cy="28" rx="10" ry="7" fill="#e23b4a" stroke={INK} strokeWidth="1.8" />
+        <path d="M108 30 C 112 16 124 14 122 28" fill="#c42838" />
+        <ellipse cx="132" cy="50" rx="12" ry="13" fill="#fff" stroke={INK} strokeWidth="2.6" />
+        {wink ? (
+          <path d="M122 50 q 10 8 20 0" fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+        ) : (
+          <>
+            <ellipse cx="134" cy="52" rx="6.6" ry="7.2" fill="#e8a15a" />
+            <ellipse cx="135" cy="53" rx="3.5" ry="4" fill="#241810" />
+            <circle cx="131" cy="48" r="2.8" fill="#fff" />
+            <circle cx="136" cy="55" r="1.3" fill="#fff" />
+          </>
+        )}
+        <path d="M142 46 L 172 40 L 146 62 Z" fill="#f08a24" stroke={INK} strokeWidth="2.2" />
+        <ellipse cx="112" cy="62" rx="6" ry="3.2" fill="#ff8fab" opacity="0.8" />
+        <path d="M70 140 L 58 156" stroke="#f08a24" strokeWidth="4" strokeLinecap="round" />
+        <path d="M104 142 L 118 158" stroke="#f08a24" strokeWidth="4" strokeLinecap="round" />
+        <path d="M46 156 H 70 M 106 158 H 132" stroke="#f08a24" strokeWidth="3.2" strokeLinecap="round" />
       </g>
     </svg>
   )
@@ -235,13 +251,15 @@ function Koi({ down }: { down: boolean }) {
       <path d="M108 118 C 96 108 98 128 112 124 Z" fill="#ffb067" stroke={INK} strokeWidth="2" />
       <ellipse cx="120" cy="124" rx="9" ry="6" fill="#fff" opacity="0.85" />
       <ellipse cx="136" cy="142" rx="7" ry="5" fill="#fff" opacity="0.75" />
-      <circle cx="156" cy="96" r="11" fill="#fff" stroke={INK} strokeWidth="2.2" />
+      <circle cx="156" cy="96" r="15" fill="#fff" stroke={INK} strokeWidth="2.6" />
       {down ? (
-        <path d="M148 96 q 6 6 12 0" fill="none" stroke={INK} strokeWidth="2.4" />
+        <path d="M146 96 q 8 8 16 0" fill="none" stroke={INK} strokeWidth="2.6" />
       ) : (
         <>
-          <circle cx="158" cy="97" r="4.6" fill="#3a2a24" />
-          <circle cx="156" cy="95" r="1.8" fill="#fff" />
+          <circle cx="158" cy="98" r="7.2" fill="#e8a15a" />
+          <circle cx="159" cy="99" r="3.8" fill="#241810" />
+          <circle cx="155" cy="95" r="2.6" fill="#fff" />
+          <circle cx="160" cy="100" r="1.2" fill="#fff" />
         </>
       )}
       <path d="M168 108 Q 182 114 172 124" fill="none" stroke={INK} strokeWidth="2.4" strokeLinecap="round" />

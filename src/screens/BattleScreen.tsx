@@ -177,7 +177,10 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
   }, [state.orbs, state.phase, state.round, state.step])
 
   useEffect(() => {
-    if (state.phase === 'word-ok') sfx.sparkle()
+    if (state.phase === 'word-ok') {
+      sfx.sparkle()
+      sfx.strike()
+    }
     else if (state.phase === 'casting') {
       sfx.spell()
       sfx.strike()
@@ -275,15 +278,15 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
 
   const spell = spellKind(state.round)
   const wizardMood = state.phase === 'victory' ? 'win' : state.phase === 'hero-hurt' || state.phase === 'defeat' ? 'hurt' : state.phase === 'casting' || state.phase === 'word-ok' ? 'cast' : 'idle'
-  const wizardClass =
-    state.phase === 'casting'
-      ? 'hero-strike'
-      : state.phase === 'monster-attack'
-        ? 'hero-flinch'
-        : state.phase === 'hero-hurt' || state.phase === 'defeat'
-          ? 'knockback'
-          : 'bob'
-  const monsterClass = state.phase === 'casting' ? 'foe-flinch' : state.phase === 'monster-attack' ? 'foe-strike' : ''
+  const wordStrike = state.phase === 'word-ok' || state.phase === 'casting'
+  const wizardClass = wordStrike
+    ? 'hero-strike'
+    : state.phase === 'monster-attack'
+      ? 'hero-flinch'
+      : state.phase === 'hero-hurt' || state.phase === 'defeat'
+        ? 'knockback'
+        : 'bob'
+  const monsterClass = wordStrike ? 'foe-flinch' : state.phase === 'monster-attack' ? 'foe-strike' : ''
   const monsterMood =
     state.phase === 'victory' || (state.phase === 'monster-hit' && state.monsterHp <= 0)
       ? 'down'
@@ -323,7 +326,7 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
         <section className="relative mx-3 min-h-[240px] overflow-hidden rounded-[32px] border-[3px] border-[#4a3428] bg-white/25 lg:mx-0 lg:h-full lg:min-h-0">
           <Scenery level={stage.level} />
           {(state.phase === 'casting' || state.phase === 'monster-hit') && <SpellVisual kind={spell} />}
-          {state.phase === 'casting' && <StrikeImpact side="foe" />}
+          {wordStrike && <StrikeImpact side="foe" />}
           {state.phase === 'monster-hit' && <ImpactBurst />}
           {state.phase === 'monster-attack' && <AttackVisual kind={stage.attack} />}
           {state.phase === 'monster-attack' && <StrikeImpact side="hero" />}
@@ -340,8 +343,8 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
             </div>
             <div className="grid grid-cols-2 items-end">
               <div>
-                <div className={`relative mx-auto h-40 w-40 sm:h-52 sm:w-52 ${wizardClass}`}>
-                  {state.phase === 'casting' ? (
+                <div key={`hero-${state.phase}-${state.round}-${state.step}`} className={`relative mx-auto h-40 w-40 sm:h-52 sm:w-52 ${wizardClass}`}>
+                  {wordStrike ? (
                     <svg viewBox="0 0 80 80" className="speed-lines absolute top-8 -left-3 h-16 w-16" aria-hidden="true">
                       <path d="M6 22 H70 M2 40 H58 M12 58 H74" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" />
                       <path d="M6 22 H70 M2 40 H58 M12 58 H74" fill="none" stroke="#7dcec0" strokeWidth="3" strokeLinecap="round" />
@@ -358,7 +361,7 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
                   ))}
                 </div>
                 <div className={stage.boss ? 'origin-bottom scale-110' : ''}>
-                  <div className={`relative mx-auto h-40 w-40 sm:h-52 sm:w-52 ${monsterClass}`}>
+                  <div key={`foe-${state.phase}-${state.round}-${state.step}`} className={`relative mx-auto h-40 w-40 sm:h-52 sm:w-52 ${monsterClass}`}>
                     <Monster kind={stage.monster} mood={monsterMood} />
                   </div>
                 </div>
