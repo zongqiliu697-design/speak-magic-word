@@ -106,10 +106,10 @@ export const WORLDS: World[] = [
 export const STAGES: Stage[] = [
   { id: 'A1', level: 'A', index: 1, name: '草庐初醒', blurb: '叫醒打瞌睡的小书童', monster: 'puff', monsterName: '小书童', hp: 1, attack: 'leaf' },
   { id: 'A2', level: 'A', index: 2, name: '桃园小径', blurb: '把桃子送回树上', monster: 'cater', monsterName: '桃桃', hp: 2, attack: 'leaf' },
-  { id: 'A3', level: 'A', index: 3, name: '池中锦鲤', blurb: '锦鲤想听三个词', monster: 'mudfrog', monsterName: '锦鲤', hp: 2, attack: 'jelly' },
+  { id: 'A3', level: 'A', index: 3, name: '池中锦鲤', blurb: '锦鲤想听你的短句', monster: 'mudfrog', monsterName: '锦鲤', hp: 2, attack: 'jelly' },
   { id: 'A4', level: 'A', index: 4, name: '隆中老松', blurb: '老松爷爷挡住山路', monster: 'treant', monsterName: '老松', hp: 3, attack: 'leaf' },
   { id: 'A5', level: 'A', index: 5, name: '竹林听风', blurb: '竹叶想跟你说话', monster: 'bamboo', monsterName: '竹竹', hp: 2, attack: 'leaf' },
-  { id: 'A6', level: 'A', index: 6, name: '溪边白鹅', blurb: '白鹅在等三个词', monster: 'goose', monsterName: '白鹅', hp: 2, attack: 'leaf' },
+  { id: 'A6', level: 'A', index: 6, name: '溪边白鹅', blurb: '白鹅在等你的短句', monster: 'goose', monsterName: '白鹅', hp: 2, attack: 'leaf' },
   { id: 'A7', level: 'A', index: 7, name: '菜畦青瓜', blurb: '青瓜想被你说中', monster: 'melon', monsterName: '青瓜', hp: 2, attack: 'jelly' },
   { id: 'A8', level: 'A', index: 8, name: '石狮守门', blurb: '石狮守着出山的门', monster: 'lion', monsterName: '石狮', hp: 3, attack: 'leaf', boss: true },
 
@@ -125,7 +125,7 @@ export const STAGES: Stage[] = [
   { id: 'C1', level: 'C', index: 1, name: '第一盏灯', blurb: '点亮门口的红灯笼', monster: 'gumdrop', monsterName: '灯笼', hp: 1, attack: 'jelly' },
   { id: 'C2', level: 'C', index: 2, name: '蜀锦小巷', blurb: '锦缎想跳舞', monster: 'lolly', monsterName: '蜀锦', hp: 2, attack: 'jelly' },
   { id: 'C3', level: 'C', index: 3, name: '孔明灯市', blurb: '孔明灯想飞高一点', monster: 'cupcake', monsterName: '孔明灯', hp: 2, attack: 'pillow' },
-  { id: 'C4', level: 'C', index: 4, name: '灯会大官', blurb: '灯官等你说完三个词', monster: 'cakeking', monsterName: '灯官', hp: 3, attack: 'pillow' },
+  { id: 'C4', level: 'C', index: 4, name: '灯会大官', blurb: '灯官等你说完短句', monster: 'cakeking', monsterName: '灯官', hp: 3, attack: 'pillow' },
   { id: 'C5', level: 'C', index: 5, name: '花灯铺子', blurb: '点亮一朵花灯', monster: 'flowerlamp', monsterName: '花灯', hp: 2, attack: 'jelly' },
   { id: 'C6', level: 'C', index: 6, name: '糖画小摊', blurb: '糖人想听甜甜的词', monster: 'sugar', monsterName: '糖人', hp: 2, attack: 'pillow' },
   { id: 'C7', level: 'C', index: 7, name: '绣球小巷', blurb: '绣球想跳舞', monster: 'hydrangea', monsterName: '绣球', hp: 2, attack: 'jelly' },

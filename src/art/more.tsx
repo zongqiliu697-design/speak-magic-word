@@ -37,20 +37,20 @@ function Face({ x, y, down = false, s = 1 }: { x: number; y: number; down?: bool
     <g>
       <path d={`M${x - g - 6 * s} ${y - 16 * s} q ${8 * s} -8 ${16 * s} 1`} fill="none" stroke={INK} strokeWidth={2.6 * s} strokeLinecap="round" />
       <path d={`M${x + g + 6 * s} ${y - 16 * s} q ${-8 * s} -8 ${-16 * s} 1`} fill="none" stroke={INK} strokeWidth={2.6 * s} strokeLinecap="round" />
-      <ellipse cx={x - g} cy={y} rx={11.5 * s} ry={14 * s} fill="#fff" stroke={INK} strokeWidth={2.6 * s} />
-      <ellipse cx={x + g} cy={y} rx={11.5 * s} ry={14 * s} fill="#fff" stroke={INK} strokeWidth={2.6 * s} />
-      <ellipse cx={x - g + 0.4 * s} cy={y + 0.6 * s} rx={6.6 * s} ry={8 * s} fill="#e8a15a" />
-      <ellipse cx={x + g + 0.4 * s} cy={y + 0.6 * s} rx={6.6 * s} ry={8 * s} fill="#e8a15a" />
-      <ellipse cx={x - g + 1.1 * s} cy={y + 1.6 * s} rx={3.6 * s} ry={4.5 * s} fill="#241810" />
-      <ellipse cx={x + g + 1.1 * s} cy={y + 1.6 * s} rx={3.6 * s} ry={4.5 * s} fill="#241810" />
-      <circle cx={x - g - 2.8 * s} cy={y - 4.4 * s} r={3.5 * s} fill="#fff" />
-      <circle cx={x + g - 2.8 * s} cy={y - 4.4 * s} r={3.5 * s} fill="#fff" />
-      <circle cx={x - g + 2.4 * s} cy={y + 3.6 * s} r={1.6 * s} fill="#fff" />
-      <circle cx={x + g + 2.4 * s} cy={y + 3.6 * s} r={1.6 * s} fill="#fff" />
-      <ellipse cx={x - g - 12 * s} cy={y + 12 * s} rx={7 * s} ry={3.6 * s} fill="#ff8fab" opacity="0.82" />
-      <ellipse cx={x + g + 12 * s} cy={y + 12 * s} rx={7 * s} ry={3.6 * s} fill="#ff8fab" opacity="0.82" />
-      <path d={`M${x - 8 * s} ${y + 16 * s} Q ${x} ${y + 26 * s} ${x + 9 * s} ${y + 16 * s}`} fill="#ff7d86" stroke={INK} strokeWidth={2 * s} strokeLinejoin="round" />
-      <path d={`M${x - 3 * s} ${y + 18.5 * s} Q ${x} ${y + 22 * s} ${x + 3.5 * s} ${y + 18.5 * s}`} fill="#fff" opacity="0.55" />
+      <ellipse cx={x - g} cy={y} rx={13 * s} ry={13.2 * s} fill="#fff" stroke={INK} strokeWidth={2.8 * s} />
+      <ellipse cx={x + g} cy={y} rx={13 * s} ry={13.2 * s} fill="#fff" stroke={INK} strokeWidth={2.8 * s} />
+      <circle cx={x - g + 0.4 * s} cy={y + 1.4 * s} r={5.5 * s} fill="#f3b56a" />
+      <circle cx={x + g + 0.4 * s} cy={y + 1.4 * s} r={5.5 * s} fill="#f3b56a" />
+      <circle cx={x - g + 0.8 * s} cy={y + 2 * s} r={2.9 * s} fill="#3a2a24" />
+      <circle cx={x + g + 0.8 * s} cy={y + 2 * s} r={2.9 * s} fill="#3a2a24" />
+      <circle cx={x - g - 2.2 * s} cy={y - 3.2 * s} r={3.8 * s} fill="#fff" />
+      <circle cx={x + g - 2.2 * s} cy={y - 3.2 * s} r={3.8 * s} fill="#fff" />
+      <circle cx={x - g + 2.6 * s} cy={y + 3.4 * s} r={1.5 * s} fill="#fff" />
+      <circle cx={x + g + 2.6 * s} cy={y + 3.4 * s} r={1.5 * s} fill="#fff" />
+      <ellipse cx={x - g - 11 * s} cy={y + 11 * s} rx={8 * s} ry={4.2 * s} fill="#ff9bb8" opacity="0.9" />
+      <ellipse cx={x + g + 11 * s} cy={y + 11 * s} rx={8 * s} ry={4.2 * s} fill="#ff9bb8" opacity="0.9" />
+      <path d={`M${x - 9 * s} ${y + 15 * s} Q ${x} ${y + 28 * s} ${x + 10 * s} ${y + 15 * s}`} fill="#ff8b96" stroke={INK} strokeWidth={2.2 * s} strokeLinejoin="round" />
+      <path d={`M${x - 3.2 * s} ${y + 18 * s} Q ${x} ${y + 23 * s} ${x + 3.6 * s} ${y + 18 * s}`} fill="#fff" opacity="0.6" />
     </g>
   )
 }

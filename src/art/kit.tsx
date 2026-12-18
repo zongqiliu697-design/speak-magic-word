@@ -77,15 +77,17 @@ function Ears({ type, fur, inner }: { type: Ear; fur: string; inner: string }) {
 }
 
 function Eyes({ y, r }: { y: number; r: number }) {
-  const gap = r + 8
+  const gap = r + 9
   return (
     <g>
-      <ellipse cx={60 - gap} cy={y} rx={r * 0.86} ry={r} fill="#fff" {...ink} />
-      <ellipse cx={60 + gap} cy={y} rx={r * 0.86} ry={r} fill="#fff" {...ink} />
-      <circle cx={60 - gap + 1.2} cy={y + 1.2} r={r * 0.4} fill="#2b211c" />
-      <circle cx={60 + gap + 1.2} cy={y + 1.2} r={r * 0.4} fill="#2b211c" />
-      <circle cx={60 - gap - 1.2} cy={y - 2} r={Math.max(1.2, r * 0.16)} fill="#fff" />
-      <circle cx={60 + gap - 1.2} cy={y - 2} r={Math.max(1.2, r * 0.16)} fill="#fff" />
+      <circle cx={60 - gap} cy={y} r={r} fill="#fff" {...ink} />
+      <circle cx={60 + gap} cy={y} r={r} fill="#fff" {...ink} />
+      <circle cx={60 - gap + 0.6} cy={y + 1} r={r * 0.46} fill="#f3b56a" />
+      <circle cx={60 + gap + 0.6} cy={y + 1} r={r * 0.46} fill="#f3b56a" />
+      <circle cx={60 - gap + 1} cy={y + 1.4} r={r * 0.24} fill="#3a2a24" />
+      <circle cx={60 + gap + 1} cy={y + 1.4} r={r * 0.24} fill="#3a2a24" />
+      <circle cx={60 - gap - 1.4} cy={y - 2} r={Math.max(1.6, r * 0.28)} fill="#fff" />
+      <circle cx={60 + gap - 1.4} cy={y - 2} r={Math.max(1.6, r * 0.28)} fill="#fff" />
     </g>
   )
 }

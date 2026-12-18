@@ -5,7 +5,7 @@ import { WordArt } from '../art/WordArt'
 import { AttackVisual, Bonk, Confetti, ImpactBurst, SparkleField, SpellVisual, StrikeImpact } from '../components/Fx'
 import { Btn, Hearts, MicIcon, Modal, PhonicsWord, Stars } from '../components/Ui'
 import { nextStage, stageById, worldByLevel, type Stage } from '../data/stages'
-import { WORD_MAP, wordsFor } from '../data/words'
+import { WORD_MAP, phrasesFor, wordsFor } from '../data/words'
 import { useRecognizer } from '../hooks/useRecognizer'
 import { sfx } from '../lib/audio'
 import {
@@ -41,10 +41,11 @@ export function BattleScreen({ stageId }: { stageId: string }) {
 function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void }) {
   const { go, save, setSettings, finishStage, collectWord } = useGame()
   const bank = wordsFor(stage.level).map((word) => word.en)
+  const phraseBank = phrasesFor(stage.level).map((word) => word.en)
   const [state, dispatch] = useReducer(
-    (current: BattleState, action: BattleAction) => reduceBattle(current, action, () => pickCombo(bank, current.combo)),
+    (current: BattleState, action: BattleAction) => reduceBattle(current, action, () => pickCombo(bank, current.combo, phraseBank)),
     stage.hp,
-    (hp) => initialBattle(hp, pickCombo(bank)),
+    (hp) => initialBattle(hp, pickCombo(bank, [], phraseBank)),
   )
   const word = WORD_MAP.get(state.combo[state.step] ?? '')
   const world = worldByLevel(stage.level)
@@ -402,7 +403,7 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
                 <TimerRing pct={save.settings.parentAssist || save.settings.timerSec === 0 || stuck ? null : timerPct} />
                 <WordArt word={word.en} className="relative h-24 w-24" />
               </div>
-              <PhonicsWord chunks={word.chunks} pulse={pulse} testId="battle-word" huge chips={false} />
+              <PhonicsWord chunks={word.chunks} pulse={pulse} testId="battle-word" huge chips={false} sentence={word.en.includes(' ')} />
               <p className="font-display text-3xl leading-none">{word.zh}</p>
             </div>
           ) : null}
@@ -573,12 +574,13 @@ function owlLine(
   if (phase === 'monster-hit') return { text: '妙计成功！', mood: 'cheer' }
   if (phase === 'monster-attack') return { text: '它来闹着玩啦，小心～', mood: 'oops' }
   if (phase === 'hero-hurt') return { text: '没关系，还有爱心！', mood: 'oops' }
-  if (phase === 'intro') return { text: '任务来啦！先听，再说三个词。', mood: 'cheer' }
-  if (phase === 'word-ok') return { text: '真棒！下一个。', mood: 'cheer' }
+  if (phase === 'intro') return { text: '任务来啦！先听，再说两个词和一句短句。', mood: 'cheer' }
+  if (phase === 'word-ok') return { text: word.includes(' ') ? '短句说对啦！' : '真棒！下一个。', mood: 'cheer' }
   if (modeling) return { text: `先听一听：${word}`, mood: 'think' }
   if (needsParent) return { text: '麦克风还不能听。可以请家长打开辅助模式。', mood: 'think' }
   if (hinted) return { text: '慢慢说，一个音一个音来。', mood: 'think' }
   if (tries < 3) return { text: '再试试，大声一点！', mood: 'oops' }
+  if (word.includes(' ')) return { text: `现在说短句：${word}`, mood: 'idle' }
   return { text: `轮到你啦，说 ${word}`, mood: 'idle' }
 }
 

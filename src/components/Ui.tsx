@@ -126,6 +126,7 @@ export function PhonicsWord({
   compact = false,
   huge = false,
   chips = true,
+  sentence = false,
 }: {
   chunks: string[]
   pulse: number | null
@@ -133,24 +134,29 @@ export function PhonicsWord({
   compact?: boolean
   huge?: boolean
   chips?: boolean
+  sentence?: boolean
 }) {
-  const text = chunks.join('')
+  const text = sentence ? chunks.join(' ') : chunks.join('')
   const big = text.length >= 8
-  const wordSize = huge
-    ? big
-      ? 'text-5xl sm:text-7xl'
-      : 'text-7xl sm:text-8xl'
-    : compact
+  const wordSize = sentence
+    ? text.length > 14
+      ? 'text-3xl sm:text-4xl'
+      : 'text-4xl sm:text-5xl'
+    : huge
       ? big
-        ? 'text-4xl'
-        : 'text-5xl'
-      : big
-        ? 'text-5xl sm:text-6xl'
-        : 'text-6xl sm:text-7xl'
+        ? 'text-5xl sm:text-7xl'
+        : 'text-7xl sm:text-8xl'
+      : compact
+        ? big
+          ? 'text-4xl'
+          : 'text-5xl'
+        : big
+          ? 'text-5xl sm:text-6xl'
+          : 'text-6xl sm:text-7xl'
   return (
     <div className={`flex flex-col items-center ${huge ? 'gap-3' : compact ? 'gap-2' : 'gap-3'}`}>
       <div
-        className={`flex max-w-full flex-nowrap justify-center font-black leading-none ${wordSize}`}
+        className={`flex max-w-full justify-center font-black leading-none ${sentence ? 'flex-wrap gap-x-2 gap-y-1' : 'flex-nowrap'} ${wordSize}`}
         data-testid={testId}
         data-word={text}
       >

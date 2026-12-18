@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { WordArt } from '../art/WordArt'
 import { Btn, Modal, PhonicsWord, Stars, TopBar } from '../components/Ui'
-import { WORDS, wordStars, type Level, type Word } from '../data/words'
+import { PHRASES, WORDS, wordStars, type Level, type Word } from '../data/words'
 import { useRecognizer } from '../hooks/useRecognizer'
 import { sfx } from '../lib/audio'
 import { cancelSpeak, speak, speakSlow } from '../lib/speech'
 import { useGame } from '../state'
 
-type Filter = 'all' | 'got' | Level
+type Filter = 'all' | 'got' | 'phrase' | Level
 
 export function WordBook() {
   const { closeBook, save, setSettingsOpen } = useGame()
@@ -17,9 +17,10 @@ export function WordBook() {
   const learned = WORDS.filter((word) => (save.words[word.en] ?? 0) > 0).length
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return WORDS.filter((word) => {
+    const source = filter === 'phrase' ? PHRASES : WORDS
+    return source.filter((word) => {
       if (filter === 'got' && (save.words[word.en] ?? 0) <= 0) return false
-      if (filter !== 'all' && filter !== 'got' && word.level !== filter) return false
+      if ((filter === 'A' || filter === 'B' || filter === 'C' || filter === 'D') && word.level !== filter) return false
       if (!q) return true
       return word.en.includes(q) || word.zh.includes(query.trim())
     })
@@ -42,6 +43,7 @@ export function WordBook() {
           [
             ['all', '全部'],
             ['got', '已学会'],
+            ['phrase', '短句'],
             ['A', 'A'],
             ['B', 'B'],
             ['C', 'C'],
@@ -67,9 +69,9 @@ export function WordBook() {
         {shown.map((word) => {
           const count = save.words[word.en] ?? 0
           return (
-            <button key={word.en} type="button" className="card-pop p-3 text-center" onClick={() => setCurrent(word)} data-testid={`book-${word.en}`}>
+            <button key={word.en} type="button" className="card-pop p-3 text-center [content-visibility:auto] [contain-intrinsic-size:16rem]" onClick={() => setCurrent(word)} data-testid={`book-${word.en}`}>
               <WordArt word={word.en} className="mx-auto h-32 w-32" />
-              <p className="text-3xl font-black">{word.en}</p>
+              <p className={`font-black ${word.en.includes(' ') ? 'text-2xl' : 'text-3xl'}`}>{word.en}</p>
               <p className="font-display text-xl">{word.zh}</p>
               <p className="text-sm font-bold">Level {word.level}</p>
               <div className="mt-1 flex justify-center">
@@ -127,7 +129,7 @@ function Practice({ word, onClose }: { word: Word; onClose: () => void }) {
     <Modal title={word.zh} onClose={onClose}>
       <WordArt word={word.en} className="mx-auto h-44 w-44" />
       <div className="my-3">
-        <PhonicsWord chunks={word.chunks} pulse={pulse} huge />
+        <PhonicsWord chunks={word.chunks} pulse={pulse} huge sentence={word.en.includes(' ')} />
       </div>
       <p className="mb-3 text-center text-sm font-bold">Level {word.level}</p>
       <Stars n={wordStars(save.words[word.en] ?? 0)} />

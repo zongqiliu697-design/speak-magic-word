@@ -181,12 +181,39 @@ export function tokensOf(transcript: string): string[] {
     .filter((token) => token.length > 0 && !FILLERS.has(token))
 }
 
+const PHRASE_SKIP = new Set(['a', 'an', 'the'])
+
+export function matchesPhrase(
+  target: string,
+  transcript: string,
+  mode: 'interim' | 'final',
+  vocab: ReadonlySet<string> = VOCAB,
+): boolean {
+  const wanted = target
+    .toLowerCase()
+    .split(/\s+/)
+    .filter((word) => word.length > 0 && !PHRASE_SKIP.has(word))
+  const heard = transcript
+    .toLowerCase()
+    .replace(/[^a-z\s]/g, ' ')
+    .split(/\s+/)
+    .filter((token) => token.length > 0)
+  let index = 0
+  for (const token of heard) {
+    if (index >= wanted.length) break
+    const want = wanted[index]
+    if (token === want || (mode === 'final' && fuzzyOk(token, want, want, vocab))) index += 1
+  }
+  return wanted.length > 0 && index === wanted.length
+}
+
 export function matchesWord(
   target: string,
   transcript: string,
   mode: 'interim' | 'final',
   vocab: ReadonlySet<string> = VOCAB,
 ): boolean {
+  if (target.includes(' ')) return matchesPhrase(target, transcript, mode, vocab)
   const tokens = tokensOf(transcript)
   if (!tokens.length) return false
   const alts = alternatives(target)
@@ -207,20 +234,34 @@ export function matchesWord(
   return false
 }
 
-export function pickCombo(words: readonly string[], avoid: readonly string[] = []): string[] {
-  const pool = words.filter((word) => !avoid.includes(word))
-  const source = pool.length >= 3 ? [...pool] : [...words]
+function shuffle<T>(list: readonly T[]): T[] {
+  const source = [...list]
   for (let i = source.length - 1; i > 0; i -= 1) {
     const j = Math.floor(Math.random() * (i + 1))
     const swap = source[i]
     source[i] = source[j]
     source[j] = swap
   }
-  const chosen = source.slice(0, 3)
-  let guard = 0
-  while (chosen.length < 3 && words.length > 0 && guard < 6) {
-    chosen.push(words[guard % words.length])
-    guard += 1
+  return source
+}
+
+export function pickCombo(words: readonly string[], avoid: readonly string[] = [], phrases: readonly string[] = []): string[] {
+  if (phrases.length === 0) {
+    const pool = words.filter((word) => !avoid.includes(word))
+    const source = shuffle(pool.length >= 3 ? pool : words)
+    const chosen = source.slice(0, 3)
+    let guard = 0
+    while (chosen.length < 3 && words.length > 0 && guard < 6) {
+      chosen.push(words[guard % words.length])
+      guard += 1
+    }
+    return chosen
   }
-  return chosen
+  const wordPool = words.filter((word) => !avoid.includes(word))
+  const wordSource = shuffle(wordPool.length >= 2 ? wordPool : words)
+  const phrasePool = phrases.filter((phrase) => !avoid.includes(phrase))
+  const phraseSource = shuffle(phrasePool.length > 0 ? phrasePool : phrases)
+  const first = wordSource[0] ?? words[0] ?? ''
+  const second = wordSource.find((word) => word !== first) ?? words.find((word) => word !== first) ?? first
+  return [first, second, phraseSource[0] ?? first]
 }

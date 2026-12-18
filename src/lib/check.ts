@@ -1,5 +1,5 @@
 import { ICONS } from '../art/WordArt'
-import { WORDS, VOCAB } from '../data/words'
+import { PHRASES, WORDS, VOCAB } from '../data/words'
 import { STAGES, isStageUnlocked } from '../data/stages'
 import { HERO_MAX, initialBattle, reduceBattle, starsForHearts } from './battle'
 import { ALIASES, matchesWord } from './match'
@@ -20,9 +20,21 @@ function checkWords() {
   }
   for (const level of ['A', 'B', 'C', 'D'] as const) {
     const count = WORDS.filter((word) => word.level === level).length
-    assert(count >= 30, `${level} has ${count} words`)
+    assert(count === 250, `${level} has ${count} words`)
+    const phrases = PHRASES.filter((word) => word.level === level).length
+    assert(phrases >= 8, `${level} has ${phrases} phrases`)
   }
-  assert(WORDS.length >= 100, `only ${WORDS.length} words`)
+  assert(WORDS.length === 1000, `only ${WORDS.length} words`)
+  const skip = new Set(['a', 'an', 'the', 'I', 'my'])
+  for (const phrase of PHRASES) {
+    assert(phrase.chunks.length >= 2 && phrase.chunks.length <= 3, `${phrase.en} should be 2 or 3 words`)
+    assert(phrase.chunks.join(' ') === phrase.en, `${phrase.en} chunks`)
+    assert(ICONS[phrase.en] !== undefined, `missing art for ${phrase.en}`)
+    for (const part of phrase.chunks) {
+      if (skip.has(part)) continue
+      assert(VOCAB.has(part), `${phrase.en} uses unknown word ${part}`)
+    }
+  }
 }
 
 function checkAliases() {
@@ -56,7 +68,9 @@ function checkMatch() {
     ['nose', 'knows', 'final'],
     ['cat', 'The cat!', 'interim'],
     ['apple', 'ap ple', 'final'],
-    ['cat', 'cap', 'final'],
+    ['red cat', 'a red cat', 'final'],
+    ['I like milk', 'i like milk', 'final'],
+    ['a big pig', 'big pig', 'final'],
     ['banana', 'bannana', 'final'],
     ['school', 'skool', 'final'],
     ['elephant', 'elefant', 'final'],
@@ -66,7 +80,10 @@ function checkMatch() {
   }
   const no: Array<[string, string]> = [
     ['cat', 'dog'],
+    ['cat', 'cap'],
     ['cat', 'ca'],
+    ['red cat', 'red dog'],
+    ['I like milk', 'milk'],
     ['sheep', 'ship'],
     ['rain', 'train'],
     ['car', 'carrot'],
