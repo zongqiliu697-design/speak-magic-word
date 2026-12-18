@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react'
 import { LEXICON, PHRASE_LEX } from '../data/lexicon'
+import { EXTRA_SENTENCES } from '../data/sentences'
 import { iconsA } from './iconsA'
 import { iconsB } from './iconsB'
 import { iconsC } from './iconsC'
@@ -49,7 +50,7 @@ function phraseIcon(en: string): ComponentType {
 }
 
 export const ICONS: Record<string, ComponentType> = { ...base }
-for (const row of PHRASE_LEX) ICONS[row.en] = phraseIcon(row.en)
+for (const row of [...PHRASE_LEX, ...EXTRA_SENTENCES]) ICONS[row.en] = phraseIcon(row.en)
 
 export function WordArt({ word, className = '' }: { word: string; className?: string }) {
   const Icon = ICONS[word] ?? Fallback

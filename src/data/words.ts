@@ -1,4 +1,5 @@
 import { LEXICON, PHRASE_LEX, type LexLevel } from './lexicon'
+import { EXTRA_SENTENCES } from './sentences'
 
 export type Level = LexLevel
 
@@ -15,8 +16,9 @@ function rowToWord(row: { level: Level; en: string; zh: string; chunks: string[]
 
 export const WORDS: Word[] = LEXICON.map(rowToWord)
 export const PHRASES: Word[] = PHRASE_LEX.map(rowToWord)
+export const SENTENCES: Word[] = [...PHRASES, ...EXTRA_SENTENCES.map(rowToWord)]
 
-export const WORD_MAP: ReadonlyMap<string, Word> = new Map([...WORDS, ...PHRASES].map((word) => [word.en, word]))
+export const WORD_MAP: ReadonlyMap<string, Word> = new Map([...WORDS, ...SENTENCES].map((word) => [word.en, word]))
 
 export const VOCAB: ReadonlySet<string> = new Set(WORDS.map((word) => word.en))
 

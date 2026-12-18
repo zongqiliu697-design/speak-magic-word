@@ -1,5 +1,7 @@
 import { ICONS } from '../art/WordArt'
-import { PHRASES, WORDS, VOCAB } from '../data/words'
+import { EXTRA_SENTENCES } from '../data/sentences'
+import { PHRASES, SENTENCES, WORDS, VOCAB } from '../data/words'
+import { buildDeck } from './petDeck'
 import { STAGES, isStageUnlocked } from '../data/stages'
 import { HERO_MAX, initialBattle, reduceBattle, starsForHearts } from './battle'
 import { ALIASES, matchAny, matchesWord } from './match'
@@ -28,7 +30,22 @@ function checkWords() {
     assert(phrases >= 8, `${level} has ${phrases} phrases`)
   }
   assert(WORDS.length === 1000, `only ${WORDS.length} words`)
-  const skip = new Set(['a', 'an', 'the', 'I', 'my'])
+  const skip = new Set(['a', 'an', 'the', 'I', 'my', 'to', 'at', 'and'])
+  for (const sentence of EXTRA_SENTENCES) {
+    assert(sentence.chunks.join(' ') === sentence.en, `${sentence.en} chunks`)
+    assert(sentence.chunks.length >= 2 && sentence.chunks.length <= 4, `${sentence.en} length`)
+    assert(ICONS[sentence.en] !== undefined, `missing art for ${sentence.en}`)
+    for (const part of sentence.chunks) {
+      if (skip.has(part)) continue
+      assert(VOCAB.has(part), `${sentence.en} uses unknown word ${part}`)
+    }
+  }
+  const wordDeck = buildDeck('word')
+  assert(wordDeck.length === 1000, `word deck has ${wordDeck.length}`)
+  assert(new Set(wordDeck).size === 1000, 'word deck repeats a word')
+  const sentenceDeck = buildDeck('sentence')
+  assert(sentenceDeck.length === SENTENCES.length, 'sentence deck dropped a line')
+  assert(buildDeck('all').length === 1000 + SENTENCES.length, 'the mixed deck is missing prompts')
   for (const phrase of PHRASES) {
     assert(phrase.chunks.length >= 2 && phrase.chunks.length <= 3, `${phrase.en} should be 2 or 3 words`)
     assert(phrase.chunks.join(' ') === phrase.en, `${phrase.en} chunks`)
@@ -74,6 +91,9 @@ function checkMatch() {
     ['red cat', 'a red cat', 'final'],
     ['I like milk', 'i like milk', 'final'],
     ['a big pig', 'big pig', 'final'],
+    ['big red apple', 'red big apple', 'final'],
+    ['look at the sun', 'look sun', 'interim'],
+    ['run to mom', 'run mom', 'final'],
     ['banana', 'bannana', 'final'],
     ['school', 'skool', 'final'],
     ['elephant', 'elefant', 'final'],

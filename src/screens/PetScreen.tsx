@@ -3,15 +3,16 @@ import { PetFigure } from '../art/Pets'
 import { WordArt } from '../art/WordArt'
 import { SpeechStatus } from '../components/SpeechStatus'
 import { Btn, TopBar } from '../components/Ui'
-import { FOODS, OUTFITS, PET_IDS, PET_META, type PetId } from '../data/pets'
-import { WORD_MAP } from '../data/words'
+import { PET_IDS, PET_META, type PetId } from '../data/pets'
+import { SENTENCES, WORD_MAP, WORDS } from '../data/words'
 import { useRecognizer } from '../hooks/useRecognizer'
 import { sfx } from '../lib/audio'
+import { drawMany, drawNext, type BubbleFilter } from '../lib/petDeck'
 import { stageGoal, stageOf } from '../lib/pet'
+import { cancelSpeak, speak, wait } from '../lib/speech'
 import { useGame } from '../state'
 
 type Mood = 'idle' | 'chew' | 'jump' | 'giggle'
-type Tab = 'feed' | 'dress'
 
 export function PetScreen() {
   const { save, closePet, noteSpoken, switchPet, acknowledgePet } = useGame()
@@ -20,10 +21,14 @@ export function PetScreen() {
   const body = pet.pets[active]
   const meta = PET_META[active]
   const stage = stageOf(body.xp)
-  const [tab, setTab] = useState<Tab>('feed')
+  const [filter, setFilter] = useState<BubbleFilter>('all')
+  const deck = useRef<string[]>([])
+  const guideToken = useRef(0)
   const [mood, setMood] = useState<Mood>('idle')
-  const [line, setLine] = useState('说一个单词喂我吧！')
-  const [offer, setOffer] = useState<string[]>(() => pick(FOODS, []))
+  const [line, setLine] = useState('小鹤想听你说')
+  const [offer, setOffer] = useState<string[]>([])
+  const [focus, setFocus] = useState(0)
+  const [guiding, setGuiding] = useState(false)
   const [fly, setFly] = useState<string | null>(null)
   const [hearts, setHearts] = useState(false)
   const [evolve, setEvolve] = useState<1 | 2 | 3 | null>(null)
@@ -32,12 +37,45 @@ export function PetScreen() {
   const hatchKey = useRef(pet.seenHatchSerial)
 
   useEffect(() => {
-    setOffer(pick(tab === 'feed' ? FOODS : OUTFITS, []))
-    setLine(tab === 'feed' ? '说一个单词喂我吧！' : '说出颜色或帽子吧！')
-  }, [tab, active])
+    const drawn = drawMany(filter, 3)
+    deck.current = drawn.queue
+    setOffer(drawn.picked)
+    setFocus(0)
+  }, [filter])
+
+  const offerKey = offer.join('|')
+  const featured = offer[focus] ?? offer[0] ?? ''
+
+  useEffect(() => {
+    const token = ++guideToken.current
+    if (!featured) return
+    const zh = WORD_MAP.get(featured)?.zh ?? ''
+    setLine(`小鹤想听你说：${featured}${zh ? `（${zh}）` : ''}`)
+    if (!save.settings.tts) {
+      setGuiding(false)
+      return
+    }
+    let cancelled = false
+    setGuiding(true)
+    const run = async () => {
+      await wait(60)
+      if (cancelled || guideToken.current !== token) return
+      await speak('小鹤想听你说', 0.92, 'zh-CN')
+      if (cancelled || guideToken.current !== token) return
+      await speak(featured, 0.9, 'en-US')
+      await wait(250)
+      if (cancelled || guideToken.current !== token) return
+      setGuiding(false)
+    }
+    void run()
+    return () => {
+      cancelled = true
+      cancelSpeak()
+    }
+  }, [featured, offerKey, save.settings.tts])
 
   const { status, heard, fault } = useRecognizer({
-    active: true,
+    active: !guiding && offer.length > 0,
     targets: offer,
     onMatch: (word) => reward(word),
     onWrong: () => {
@@ -45,6 +83,26 @@ export function PetScreen() {
       setLine('再大声一点，说气泡上的单词。')
     },
   })
+
+  useEffect(() => {
+    if (guiding || !featured || !save.settings.tts) return
+    const token = guideToken.current
+    const timer = window.setTimeout(() => {
+      if (guideToken.current !== token) return
+      const slow = ++guideToken.current
+      setLine(`慢慢跟我读：${featured}`)
+      setGuiding(true)
+      void (async () => {
+        await wait(60)
+        if (guideToken.current !== slow) return
+        await speak(featured, 0.72, 'en-US')
+        await wait(250)
+        if (guideToken.current !== slow) return
+        setGuiding(false)
+      })()
+    }, 7000)
+    return () => window.clearTimeout(timer)
+  }, [featured, guiding, heard, offerKey, save.settings.tts])
 
   useEffect(() => {
     if (stage <= pet.seenStage[active]) return
@@ -68,44 +126,51 @@ export function PetScreen() {
   }, [acknowledgePet, active, pet.hatchSerial, pet.lastHatch, pet.seenHatchSerial, stage])
 
   function reward(word: string) {
+    const index = offer.indexOf(word)
     noteSpoken(word, 'pet')
     setFly(word)
     setMood('chew')
     setHearts(true)
-    setLine(tab === 'feed' ? '好吃！' : '好看好看！')
+    setLine(word.includes(' ') ? '这句话说对啦！' : '好吃！')
     sfx.munch()
     window.setTimeout(() => {
       setMood('jump')
-      setLine(tab === 'feed' ? '嗝～' : '闪闪亮！')
-      if (tab === 'feed') sfx.burp()
-      else sfx.sparkle()
       sfx.boing()
-    }, 680)
+    }, 420)
     window.setTimeout(() => {
       setMood('idle')
       setFly(null)
       setHearts(false)
-      setOffer((current) => replaceOne(current, word, tab === 'feed' ? FOODS : OUTFITS))
-    }, 1400)
+      setOffer((current) => {
+        const drawn = drawNext(deck.current, current, filter)
+        deck.current = drawn.queue
+        return current.map((item) => (item === word ? drawn.next : item))
+      })
+      if (index >= 0) setFocus(index)
+    }, 900)
   }
 
   const goal = stageGoal(stage)
   const xpPct = stage === 3 ? 100 : Math.min(100, Math.round((body.xp / goal) * 100))
   const happyHearts = Math.max(1, Math.round(body.happiness / 20))
+  const poolSize = filter === 'word' ? WORDS.length : filter === 'sentence' ? SENTENCES.length : WORDS.length + SENTENCES.length
   const eggName = useMemo(() => {
     const next = PET_IDS.find((id) => !pet.pets[id].unlocked)
     return next ? PET_META[next].egg : '星星蛋'
   }, [pet.pets])
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-3xl flex-col pb-6" data-testid="pet-park">
+    <main className="mx-auto flex min-h-dvh max-w-3xl flex-col pb-6" data-testid="pet-park" data-pool={poolSize}>
       <TopBar title="宠物乐园" onBack={closePet} />
-      <div className="mx-4 mb-2 grid grid-cols-2 gap-2">
-        <Btn tone={tab === 'feed' ? 'sun' : 'cream'} testId="pet-tab-feed" onClick={() => setTab('feed')}>
-          说单词喂食
+      <div className="mx-4 mb-2 grid grid-cols-3 gap-2">
+        <Btn tone={filter === 'all' ? 'sun' : 'cream'} testId="pet-filter-all" onClick={() => setFilter('all')}>
+          全部
         </Btn>
-        <Btn tone={tab === 'dress' ? 'grape' : 'cream'} testId="pet-tab-dress" onClick={() => setTab('dress')}>
-          说单词换装
+        <Btn tone={filter === 'word' ? 'leaf' : 'cream'} testId="pet-filter-word" onClick={() => setFilter('word')}>
+          单词
+        </Btn>
+        <Btn tone={filter === 'sentence' ? 'sky' : 'cream'} testId="pet-filter-sentence" onClick={() => setFilter('sentence')}>
+          句子
         </Btn>
       </div>
       <div className="mx-4 mb-2 rounded-[28px] border-[3px] border-[#4a3428] bg-white/80 px-4 py-2">
@@ -155,16 +220,19 @@ export function PetScreen() {
         {offer.map((word, index) => {
           const spot = SPOTS[index] ?? SPOTS[0]
           const zh = WORD_MAP.get(word)?.zh ?? word
+          const sentence = word.includes(' ')
+          const featuredBubble = word === featured
           return (
             <div
-              key={`${tab}-${word}`}
+              key={`${filter}-${word}`}
               data-testid={`pet-bubble-${word}`}
-              className="pointer-events-none absolute grid w-24 place-items-center rounded-3xl border-[3px] border-[#4a3428] bg-white p-1 shadow-[0_5px_0_#4a3428]"
+              data-focus={featuredBubble ? 'yes' : 'no'}
+              className={`pointer-events-none absolute grid place-items-center rounded-3xl border-[3px] border-[#4a3428] bg-white p-1 shadow-[0_5px_0_#4a3428] ${sentence ? 'w-36' : 'w-24'} ${featuredBubble ? 'pet-focus' : ''}`}
               style={spot}
             >
-              <WordArt word={word} className="h-12 w-12" />
-              <span className="font-black">{word}</span>
-              <span className="text-xs font-bold">{zh}</span>
+              <WordArt word={word} className={sentence ? 'h-8 w-8' : 'h-12 w-12'} />
+              <span className={`text-center font-black leading-tight ${sentence ? 'text-[11px]' : 'text-sm'}`}>{word}</span>
+              <span className="text-center text-[11px] font-bold">{zh}</span>
             </div>
           )
         })}
@@ -172,14 +240,13 @@ export function PetScreen() {
 
       <div className="mx-4 mt-3">
         <SpeechStatus status={status} fault={fault} heard={heard} />
-        <p className="mt-2 text-center text-sm font-bold text-[#7a6154]">只能把英语说出来。点气泡不算，说多少个都可以。</p>
+        <p className="mt-2 text-center text-sm font-bold text-[#7a6154]">跟着小鹤读。三个都可以说，点一下不算，说多少个都可以。</p>
       </div>
 
-      {tab === 'dress' ? (
+      {body.wardrobe.length > 0 ? (
         <div className="mx-4 mt-3">
-          <p className="mb-2 text-center font-bold">衣橱 · 再说一次那个单词就能换上</p>
+          <p className="mb-2 text-center font-bold">衣橱</p>
           <div className="flex flex-wrap justify-center gap-2">
-            {body.wardrobe.length === 0 ? <p className="text-sm">说出帽子、颜色或星星，就会收进衣橱。</p> : null}
             {body.wardrobe.map((word) => (
               <div
                 key={word}
@@ -220,23 +287,6 @@ const SPOTS = [
   { top: '8%', right: '4%' },
   { bottom: '4%', left: '50%', transform: 'translateX(-50%)' },
 ]
-
-function pick(pool: readonly string[], avoid: readonly string[]): string[] {
-  const fresh = pool.filter((word) => !avoid.includes(word))
-  const source = [...(fresh.length >= 3 ? fresh : pool)]
-  for (let i = source.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1))
-    const swap = source[i]
-    source[i] = source[j]
-    source[j] = swap
-  }
-  return source.slice(0, 3)
-}
-
-function replaceOne(current: string[], used: string, pool: readonly string[]): string[] {
-  const next = pool.find((word) => !current.includes(word) && word !== used) ?? used
-  return current.map((word) => (word === used ? next : word))
-}
 
 function StageSparkles() {
   return (

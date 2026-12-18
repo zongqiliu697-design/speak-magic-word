@@ -40,18 +40,29 @@ export function rankVoice(voice: { name: string; lang: string; default?: boolean
   return score
 }
 
-function chooseVoice(): SpeechSynthesisVoice | null {
+function chooseVoice(lang = 'en'): SpeechSynthesisVoice | null {
   const voices = window.speechSynthesis?.getVoices() ?? []
+  const wantZh = lang.startsWith('zh')
   let best: SpeechSynthesisVoice | null = null
   let bestScore = -Infinity
   for (const voice of voices) {
+    const code = voice.lang.toLowerCase().replace('_', '-')
+    if (wantZh) {
+      if (!code.startsWith('zh')) continue
+      const score = (code.startsWith('zh-cn') ? 20 : 8) + (voice.default ? 2 : 0)
+      if (score > bestScore) {
+        best = voice
+        bestScore = score
+      }
+      continue
+    }
     const score = rankVoice(voice)
     if (score > bestScore) {
       best = voice
       bestScore = score
     }
   }
-  return bestScore > -100 ? best : null
+  return best
 }
 
 export function cancelSpeak() {
@@ -63,7 +74,7 @@ export function cancelSpeak() {
   }
 }
 
-export function speak(text: string, rate = 0.96): Promise<void> {
+export function speak(text: string, rate = 0.96, lang = 'en-US'): Promise<void> {
   return new Promise((resolve) => {
     const synth = window.speechSynthesis
     if (!synth || !text) {
@@ -84,11 +95,11 @@ export function speak(text: string, rate = 0.96): Promise<void> {
       }
       started = true
       const utterance = new SpeechSynthesisUtterance(text)
-      utterance.lang = 'en-US'
+      utterance.lang = lang
       utterance.rate = rate
       utterance.pitch = 1
       utterance.volume = 1
-      const voice = chooseVoice()
+      const voice = chooseVoice(lang)
       if (voice) utterance.voice = voice
       let done = false
       const finish = () => {

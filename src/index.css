@@ -791,6 +791,12 @@ input:focus-visible {
   animation: heart-pop 0.9s ease-out forwards;
 }
 
+.pet-focus {
+  outline: 4px solid #ff8a00;
+  outline-offset: 2px;
+  background: #fff4c8;
+}
+
 @keyframes pet-chew {
   0%,
   100% { transform: scale(1, 1); }

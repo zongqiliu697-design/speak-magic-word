@@ -181,7 +181,13 @@ export function tokensOf(transcript: string): string[] {
     .filter((token) => token.length > 0 && !FILLERS.has(token))
 }
 
-const PHRASE_SKIP = new Set(['a', 'an', 'the'])
+const PHRASE_SKIP = new Set(['a', 'an', 'the', 'i', 'my', 'to', 'at', 'and'])
+
+function tokenHits(token: string, want: string, vocab: ReadonlySet<string>): boolean {
+  const alts = alternatives(want)
+  if (alts.includes(token)) return true
+  return alts.some((alt) => fuzzyOk(token, alt, want, vocab))
+}
 
 export function matchesPhrase(
   target: string,
@@ -198,20 +204,24 @@ export function matchesPhrase(
     .replace(/[^a-z\s]/g, ' ')
     .split(/\s+/)
     .filter((token) => token.length > 0)
-  let index = 0
-  for (const token of heard) {
-    if (index >= wanted.length) break
-    const want = wanted[index]
-    if (token === want || (mode === 'final' && fuzzyOk(token, want, want, vocab))) index += 1
+  if (!wanted.length || !heard.length) return false
+  const used = new Set<number>()
+  for (const want of wanted) {
+    const index = heard.findIndex((token, heardIndex) => !used.has(heardIndex) && tokenHits(token, want, vocab))
+    if (index < 0) return false
+    used.add(index)
   }
-  return wanted.length > 0 && index === wanted.length
+  void mode
+  return true
 }
 
 export function matchAny(targets: readonly string[], transcript: string, mode: 'interim' | 'final'): string | null {
+  let best: string | null = null
   for (const target of targets) {
-    if (target && matchesWord(target, transcript, mode)) return target
+    if (!target || !matchesWord(target, transcript, mode)) continue
+    if (!best || target.length > best.length) best = target
   }
-  return null
+  return best
 }
 
 export function matchesWord(
