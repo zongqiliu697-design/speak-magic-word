@@ -3,6 +3,7 @@ import { HelpModal, SettingsModal } from './components/Panels'
 import { sfx } from './lib/audio'
 import { BattleScreen } from './screens/BattleScreen'
 import { MapScreen } from './screens/MapScreen'
+import { PetScreen } from './screens/PetScreen'
 import { StageScreen } from './screens/StageScreen'
 import { TitleScreen } from './screens/TitleScreen'
 import { WordBook } from './screens/WordBook'
@@ -41,6 +42,7 @@ function Shell() {
       {game.screen.name === 'stages' && <StageScreen level={game.screen.level} />}
       {game.screen.name === 'battle' && <BattleScreen stageId={game.screen.stageId} />}
       {game.screen.name === 'book' && <WordBook />}
+      {game.screen.name === 'pet' && <PetScreen />}
       {game.settingsOpen ? <SettingsModal /> : null}
       {game.helpOpen ? <HelpModal /> : null}
     </>

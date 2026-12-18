@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { WordArt } from '../art/WordArt'
+import { SpeechStatus } from '../components/SpeechStatus'
 import { Btn, Modal, PhonicsWord, Stars, TopBar } from '../components/Ui'
 import { PHRASES, WORDS, wordStars, type Level, type Word } from '../data/words'
 import { useRecognizer } from '../hooks/useRecognizer'
@@ -87,7 +88,7 @@ export function WordBook() {
 }
 
 function Practice({ word, onClose }: { word: Word; onClose: () => void }) {
-  const { save, collectWord, setSettings } = useGame()
+  const { save, noteSpoken, setSettings } = useGame()
   const [pulse, setPulse] = useState<number | null>(null)
   const [paused, setPaused] = useState(false)
   const [listenOn, setListenOn] = useState(false)
@@ -100,11 +101,11 @@ function Practice({ word, onClose }: { word: Word; onClose: () => void }) {
       cancelSpeak()
     }
   }, [])
-  const { status, retry } = useRecognizer({
+  const { status, heard, fault, retry } = useRecognizer({
     active: listenOn && !paused && !flash,
     target: word.en,
     onMatch: () => {
-      collectWord(word.en)
+      noteSpoken(word.en, 'book')
       setFlash(true)
       setListenOn(false)
       sfx.sparkle()
@@ -134,6 +135,15 @@ function Practice({ word, onClose }: { word: Word; onClose: () => void }) {
       <p className="mb-3 text-center text-sm font-bold">Level {word.level}</p>
       <Stars n={wordStars(save.words[word.en] ?? 0)} />
       {flash ? <p className="my-2 text-center font-display text-3xl text-[#ff7aa2]">学会啦！</p> : null}
+      <div className="my-2">
+        <SpeechStatus
+          status={status}
+          fault={fault}
+          heard={heard}
+          assistOn={save.settings.parentAssist}
+          onAssist={() => setSettings({ parentAssist: true })}
+        />
+      </div>
       <div className="mt-3 grid grid-cols-2 gap-2">
         <Btn
           tone="sky"
@@ -169,7 +179,7 @@ function Practice({ word, onClose }: { word: Word; onClose: () => void }) {
             className="!min-h-14 !px-3"
             testId="parent-yes"
             onClick={() => {
-              collectWord(word.en)
+              noteSpoken(word.en, 'book')
               setFlash(true)
               sfx.sparkle()
             }}

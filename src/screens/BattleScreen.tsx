@@ -3,6 +3,7 @@ import { Monster, Owl, Wizard } from '../art/Characters'
 import { Scenery } from '../art/Scenery'
 import { WordArt } from '../art/WordArt'
 import { AttackVisual, Bonk, Confetti, ImpactBurst, SparkleField, SpellVisual, StrikeImpact } from '../components/Fx'
+import { SpeechStatus } from '../components/SpeechStatus'
 import { Btn, Hearts, MicIcon, Modal, PhonicsWord, Stars } from '../components/Ui'
 import { nextStage, stageById, worldByLevel, type Stage } from '../data/stages'
 import { WORD_MAP, phrasesFor, wordsFor } from '../data/words'
@@ -20,7 +21,6 @@ import {
   type BattleState,
 } from '../lib/battle'
 import { pickCombo } from '../lib/match'
-import { micEngine, type VoiceClip } from '../lib/mic'
 import { cancelSpeak, speak, speakSlow, wait } from '../lib/speech'
 import { useGame } from '../state'
 
@@ -39,7 +39,7 @@ export function BattleScreen({ stageId }: { stageId: string }) {
 }
 
 function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void }) {
-  const { go, save, setSettings, finishStage, collectWord } = useGame()
+  const { go, save, setSettings, finishStage, noteSpoken } = useGame()
   const bank = wordsFor(stage.level).map((word) => word.en)
   const phraseBank = phrasesFor(stage.level).map((word) => word.en)
   const [state, dispatch] = useReducer(
@@ -54,13 +54,10 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
   const [paused, setPaused] = useState(false)
   const [hinted, setHinted] = useState(false)
   const [pulse, setPulse] = useState<number | null>(null)
-  const [clipUrl, setClipUrl] = useState<string | null>(null)
   const [timerPct, setTimerPct] = useState(1)
   const [leave, setLeave] = useState(false)
   const phaseRef = useRef(state.phase)
   const tokenRef = useRef(0)
-  const clipRef = useRef<VoiceClip | null>(null)
-  const clips = useRef<string[]>([])
   const lock = useRef(false)
   const noted = useRef('')
   const finished = useRef(false)
@@ -69,25 +66,13 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
   phaseRef.current = state.phase
 
   const wantListen = state.phase === 'speak' && heardReady && !modeling && !paused && !!word
-  const { status, heard, retry } = useRecognizer({
+  const { status, heard, fault, retry } = useRecognizer({
     active: wantListen,
     target: word?.en ?? '',
     onMatch: () => {
       if (lock.current || phaseRef.current !== 'speak') return
       lock.current = true
-      const clip = clipRef.current
-      clipRef.current = null
-      void (async () => {
-        try {
-          const url = clip ? await clip.finish() : null
-          if (url) {
-            clips.current.push(url)
-            setClipUrl(url)
-          }
-        } finally {
-          dispatch({ type: 'correct' })
-        }
-      })()
+      dispatch({ type: 'correct' })
     },
     onWrong: () => {
       if (phaseRef.current === 'speak') dispatch({ type: 'wrong' })
@@ -96,14 +81,6 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
 
   const micBlocked = status === 'denied' || status === 'unsupported' || status === 'error'
   const stuck = micBlocked && !save.settings.parentAssist && state.phase === 'speak' && heardReady && !modeling
-
-  useEffect(() => {
-    void micEngine.prepare()
-    return () => {
-      micEngine.stop()
-      clips.current.forEach((url) => URL.revokeObjectURL(url))
-    }
-  }, [])
 
   useEffect(() => {
     if (state.phase === 'speak') lock.current = false
@@ -148,16 +125,6 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
       cancelSpeak()
     }
   }, [save.settings.tts, state.combo, state.phase, state.round, state.step])
-
-  useEffect(() => {
-    if (!wantListen) return
-    const clip = micEngine.beginClip()
-    clipRef.current = clip
-    return () => {
-      clip?.cancel()
-      if (clipRef.current === clip) clipRef.current = null
-    }
-  }, [wantListen, state.step, state.round])
 
   useEffect(() => {
     if (state.phase !== 'speak' || !heardReady || modeling || hinted) return
@@ -223,8 +190,8 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
     const key = `${state.round}-${state.step}-${en}`
     if (!en || noted.current === key) return
     noted.current = key
-    collectWord(en)
-  }, [collectWord, state.combo, state.phase, state.round, state.step])
+    noteSpoken(en, 'battle')
+  }, [noteSpoken, state.combo, state.phase, state.round, state.step])
 
   useEffect(() => {
     if (state.phase !== 'victory' || finished.current) return
@@ -414,13 +381,14 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
             ))}
           </div>
 
-          {stuck ? (
-            <div className="w-full rounded-3xl bg-[#fff1c9] p-3 text-center">
-              <p className="font-bold">这个浏览器还听不见声音。请允许麦克风，或请家长帮忙。</p>
-              <Btn className="mt-2" tone="berry" testId="enable-parent" onClick={() => setSettings({ parentAssist: true })}>
-                打开家长辅助
-              </Btn>
-            </div>
+          {state.phase === 'speak' ? (
+            <SpeechStatus
+              status={status}
+              fault={fault}
+              heard={heard}
+              assistOn={save.settings.parentAssist}
+              onAssist={() => setSettings({ parentAssist: true })}
+            />
           ) : null}
 
           <div className="grid w-full grid-cols-2 gap-2">
@@ -453,26 +421,13 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
 
           <MicGlow
             listening={status === 'listening'}
+            hot={heard.trim().length > 0}
             label={status === 'listening' ? '正在听…' : micBlocked ? '点我再说' : '我说！'}
             onClick={() => {
               sfx.prime()
-              void micEngine.prepare()
               retry()
             }}
           />
-          {clipUrl ? (
-            <Btn
-              tone="cream"
-              className="!min-h-12"
-              testId="play-clip"
-              onClick={() => {
-                const audio = new Audio(clipUrl)
-                void audio.play()
-              }}
-            >
-              听听我的声音
-            </Btn>
-          ) : null}
 
           {save.settings.parentAssist ? (
             <div className="grid w-full grid-cols-2 gap-2">
@@ -484,7 +439,6 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
               </Btn>
             </div>
           ) : null}
-          {save.settings.parentAssist && heard ? <p className="text-sm text-[#7a6154]">家长看到的声音：{heard}</p> : null}
         </section>
       </div>
 
@@ -508,7 +462,6 @@ function BattlePlay({ stage, onRestart }: { stage: Stage; onRestart: () => void 
                   testId="next-stage"
                   onClick={() => {
                     sfx.prime()
-                    void micEngine.prepare()
                     go({ name: 'battle', stageId: upcoming.id })
                   }}
                 >
@@ -609,16 +562,14 @@ function TimerRing({ pct }: { pct: number | null }) {
   )
 }
 
-function MicGlow({ listening, label, onClick }: { listening: boolean; label: string; onClick: () => void }) {
-  const [level, setLevel] = useState(0)
-  useEffect(() => micEngine.subscribe((value) => setLevel(value)), [])
+function MicGlow({ listening, hot, label, onClick }: { listening: boolean; hot: boolean; label: string; onClick: () => void }) {
   return (
     <button
       type="button"
       data-testid="mic-button"
       onClick={onClick}
       className={`mic-btn ${listening ? 'mic-live' : ''}`}
-      style={{ boxShadow: `0 0 0 ${6 + level * 22}px rgba(255, 208, 64, ${0.22 + level * 0.4}), 0 6px 0 #4a3428` }}
+      style={{ boxShadow: `0 0 0 ${hot ? 16 : 8}px rgba(255, 208, 64, ${hot ? 0.55 : 0.28}), 0 6px 0 #4a3428` }}
     >
       <MicIcon />
       <span>{label}</span>

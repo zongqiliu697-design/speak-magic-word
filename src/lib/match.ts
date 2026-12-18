@@ -207,6 +207,13 @@ export function matchesPhrase(
   return wanted.length > 0 && index === wanted.length
 }
 
+export function matchAny(targets: readonly string[], transcript: string, mode: 'interim' | 'final'): string | null {
+  for (const target of targets) {
+    if (target && matchesWord(target, transcript, mode)) return target
+  }
+  return null
+}
+
 export function matchesWord(
   target: string,
   transcript: string,

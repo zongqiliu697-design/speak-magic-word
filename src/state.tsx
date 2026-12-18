@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Level } from './data/words'
 import { sfx } from './lib/audio'
+import type { PetId } from './data/pets'
+import { applySpoken, chooseActive, markPetSeen, toggleEquip } from './lib/pet'
 import { emptySave, loadSave, writeSave, type SaveData, type Settings } from './lib/storage'
 
 export type Screen =
@@ -9,6 +11,7 @@ export type Screen =
   | { name: 'stages'; level: Level }
   | { name: 'battle'; stageId: string }
   | { name: 'book' }
+  | { name: 'pet' }
 
 type GameApi = {
   save: SaveData
@@ -16,8 +19,13 @@ type GameApi = {
   go: (screen: Screen) => void
   setSettings: (patch: Partial<Settings>) => void
   collectWord: (en: string) => void
+  noteSpoken: (en: string, source: 'pet' | 'battle' | 'book') => void
+  wearOutfit: (en: string) => void
+  switchPet: (id: PetId) => void
+  acknowledgePet: (id: PetId, stage: 1 | 2 | 3, hatchSerial: number) => void
   finishStage: (id: string, stars: number) => void
   resetProgress: () => void
+  closePet: () => void
   settingsOpen: boolean
   setSettingsOpen: (open: boolean) => void
   helpOpen: boolean
@@ -33,6 +41,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
   const bookReturn = useRef<Screen>({ name: 'title' })
+  const petReturn = useRef<Screen>({ name: 'title' })
 
   useEffect(() => {
     writeSave(save)
@@ -50,6 +59,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         sfx.tap()
         setScreen((current) => {
           if (next.name === 'book' && current.name !== 'book') bookReturn.current = current
+          if (next.name === 'pet' && current.name !== 'pet') petReturn.current = current
           return next
         })
       },
@@ -63,6 +73,28 @@ export function GameProvider({ children }: { children: ReactNode }) {
       },
       collectWord: (en) => {
         setSave((prev) => ({ ...prev, words: { ...prev.words, [en]: (prev.words[en] ?? 0) + 1 } }))
+      },
+      noteSpoken: (en, source) => {
+        setSave((prev) => ({
+          ...prev,
+          words: { ...prev.words, [en]: (prev.words[en] ?? 0) + 1 },
+          pet: applySpoken(prev.pet, en, source === 'pet' ? 18 : 8),
+        }))
+      },
+      wearOutfit: (en) => {
+        setSave((prev) => ({ ...prev, pet: toggleEquip(prev.pet, en) }))
+      },
+      switchPet: (id) => {
+        sfx.tap()
+        setSave((prev) => ({ ...prev, pet: chooseActive(prev.pet, id) }))
+      },
+      acknowledgePet: (id, stage, hatchSerial) => {
+        setSave((prev) => ({ ...prev, pet: markPetSeen(prev.pet, id, stage, hatchSerial) }))
+      },
+      closePet: () => {
+        sfx.tap()
+        const back = petReturn.current
+        setScreen(back.name === 'pet' ? { name: 'title' } : back)
       },
       finishStage: (id, stars) => {
         setSave((prev) => ({

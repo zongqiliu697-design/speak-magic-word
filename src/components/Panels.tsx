@@ -53,7 +53,7 @@ export function SettingsModal() {
         </div>
         {askReset ? (
           <div className="space-y-2">
-            <p className="font-bold">确定要清空星星和词典吗？</p>
+            <p className="font-bold">确定要清空星星、词典和小宠物吗？</p>
             <div className="flex gap-2">
               <Btn
                 tone="berry"
@@ -97,6 +97,7 @@ export function HelpModal() {
     ['1', '听一听', '每个词先读一遍，马上轮到你说。也可以点「慢速跟读」。'],
     ['2', '两个词加短句', '先说对两个单词，再说一句短句。三颗珠齐了，羽扇就挥出去。'],
     ['3', '再来一次', '小对手会轻轻回一下。爱心用完了，就失败了，再来一次！'],
+    ['4', '宠物乐园', '首页可以养小鹤。说气泡上的单词就能喂食、换衣服。吃饱了会进化，还会孵出新朋友。'],
   ]
   return (
     <Modal title="怎么玩" onClose={() => setHelpOpen(false)}>
@@ -111,7 +112,7 @@ export function HelpModal() {
           </li>
         ))}
       </ol>
-      <p className="my-3 text-base text-[#5c4638]">如果浏览器听不见麦克风，打开「家长辅助」。家长听孩子读，点「念对啦！」就可以继续玩。</p>
+      <p className="my-3 text-base text-[#5c4638]">如果浏览器听不见麦克风，打开「家长辅助」。Chrome 在国内常出现 network，可以换 Edge，或点单词喂小宠。</p>
       <Btn tone="sun" onClick={() => setHelpOpen(false)}>
         我知道啦
       </Btn>

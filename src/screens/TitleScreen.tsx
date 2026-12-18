@@ -26,6 +26,9 @@ export function TitleScreen() {
       <p className="relative z-10 mt-2 max-w-md text-lg">先说两个单词，再说一句短句，羽扇一挥，妙计就成真。</p>
       {learned > 0 ? <p className="relative z-10 mt-1 font-bold">妙计词典已学会 {learned} 个词</p> : null}
       <div className="relative z-10 mt-6 flex w-full max-w-sm flex-col gap-3">
+        <Btn tone="leaf" testId="pet-park" onClick={() => go({ name: 'pet' })}>
+          宠物乐园 · 养小宠
+        </Btn>
         <Btn testId="start-adventure" onClick={() => go({ name: 'map' })}>
           开始闯关
         </Btn>

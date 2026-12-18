@@ -1,5 +1,8 @@
 import { Monster } from '../art/Characters'
+import { PetFigure } from '../art/Pets'
 import { Btn, Stars, TopBar } from '../components/Ui'
+import { PET_META } from '../data/pets'
+import { stageOf } from '../lib/pet'
 import { STAGES, WORLDS, worldStars } from '../data/stages'
 import { useGame } from '../state'
 
@@ -22,8 +25,27 @@ export function MapScreen() {
           </>
         }
       />
-      <p className="px-5 text-center text-lg">诸葛亮要走四章三国小故事。每一章有八关，一关一关往前走。</p>
+      <p className="px-5 text-center text-lg">诸葛亮要走四章三国小故事。说单词也能养小宠。</p>
       <p className="mb-3 text-center font-bold">一共 {total} 颗星</p>
+      <div className="mx-4 mb-4">
+        <button
+          type="button"
+          data-testid="pet-park"
+          onClick={() => go({ name: 'pet' })}
+          className="flex w-full items-center gap-3 rounded-[28px] border-[3px] border-[#4a3428] bg-[#fff4c8] p-3 text-left shadow-[0_8px_0_#4a3428] active:translate-y-1 active:shadow-[0_3px_0_#4a3428]"
+        >
+          <div className="h-24 w-24 shrink-0">
+            <PetFigure id={save.pet.active} stage={stageOf(save.pet.pets[save.pet.active].xp)} equipped={save.pet.pets[save.pet.active].equipped} mood="idle" />
+          </div>
+          <div>
+            <p className="font-display text-4xl leading-none">宠物乐园</p>
+            <p className="font-bold">养小宠 · 喂食 · 换装 · 进化</p>
+            <p className="text-sm">
+              {PET_META[save.pet.active].name} · {PET_META[save.pet.active].stages[stageOf(save.pet.pets[save.pet.active].xp) - 1]}
+            </p>
+          </div>
+        </button>
+      </div>
       <div className="relative mx-auto flex max-w-xl flex-col gap-4 px-4">
         <div className="absolute top-8 bottom-8 left-8 w-1 -translate-x-1/2 border-l-4 border-dashed border-[#4a3428]/25" />
         {WORLDS.map((world) => {

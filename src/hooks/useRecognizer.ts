@@ -1,24 +1,37 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { matchesWord, tokensOf } from '../lib/match'
+import { matchAny, tokensOf } from '../lib/match'
 import { recognitionCtor } from '../lib/speech'
 
 export type RecStatus = 'idle' | 'listening' | 'denied' | 'unsupported' | 'error'
 
+export type SpeechFault = 'network' | 'not-allowed' | 'service-not-allowed' | 'audio-capture' | 'unsupported' | 'error'
+
+const FATAL = new Set(['not-allowed', 'service-not-allowed', 'audio-capture', 'network', 'language-not-supported'])
+
+function asFault(code: string): SpeechFault {
+  if (code === 'network' || code === 'not-allowed' || code === 'service-not-allowed' || code === 'audio-capture') return code
+  return 'error'
+}
+
 export function useRecognizer(opts: {
   active: boolean
-  target: string
-  onMatch: () => void
+  target?: string
+  targets?: readonly string[]
+  onMatch: (word: string) => void
   onWrong: (heard: string) => void
 }) {
   const [status, setStatus] = useState<RecStatus>('idle')
   const [heard, setHeard] = useState('')
-  const targetRef = useRef(opts.target)
+  const [fault, setFault] = useState<SpeechFault | null>(null)
+  const targetsRef = useRef<string[]>([])
   const onMatchRef = useRef(opts.onMatch)
   const onWrongRef = useRef(opts.onWrong)
   const blocked = useRef(false)
   const recRef = useRef<SpeechRecognition | null>(null)
   const keepRef = useRef(false)
-  targetRef.current = opts.target
+  const targets = opts.targets ?? (opts.target ? [opts.target] : [])
+  const targetKey = targets.join('\n')
+  targetsRef.current = [...targets]
   onMatchRef.current = opts.onMatch
   onWrongRef.current = opts.onWrong
 
@@ -42,6 +55,7 @@ export function useRecognizer(opts: {
     const Ctor = recognitionCtor()
     if (!Ctor) {
       blocked.current = true
+      setFault('unsupported')
       setStatus('unsupported')
       return
     }
@@ -54,85 +68,99 @@ export function useRecognizer(opts: {
     recRef.current = rec
     let lastFinal = ''
     let lastAt = 0
-    let restarts = 0
-    rec.onresult = (event) => {
-      const latest = event.results[event.results.length - 1]
-      if (!latest) return
-      const alts: string[] = []
-      for (let index = 0; index < latest.length; index += 1) alts.push(latest[index].transcript)
-      const text = alts[0] ?? ''
-      setHeard(text)
-      const target = targetRef.current
-      const mode = latest.isFinal ? 'final' : 'interim'
-      if (alts.some((alt) => matchesWord(target, alt, mode))) {
-        keepRef.current = false
-        try {
-          rec.abort()
-        } catch {
-          /* ignore */
+    let startFails = 0
+    const kick = () => {
+      if (!keepRef.current || recRef.current !== rec) return
+      try {
+        rec.start()
+        startFails = 0
+        setFault(null)
+        setStatus('listening')
+      } catch {
+        startFails += 1
+        if (startFails > 4) {
+          keepRef.current = false
+          setFault('error')
+          setStatus('error')
+          return
         }
-        onMatchRef.current()
-        return
+        window.setTimeout(kick, 280)
       }
-      if (!latest.isFinal) return
+    }
+    rec.onresult = (event) => {
+      const list = event.results
+      const from = Math.max(0, list.length - 3)
+      let latestText = ''
+      let latestFinal = false
+      for (let index = from; index < list.length; index += 1) {
+        const result = list[index]
+        if (!result) continue
+        const alts: string[] = []
+        for (let alt = 0; alt < result.length; alt += 1) alts.push(result[alt].transcript)
+        if (index === list.length - 1) {
+          latestText = alts[0] ?? ''
+          latestFinal = result.isFinal
+          setHeard(latestText)
+        }
+        for (const alt of alts) {
+          const mode = result.isFinal ? 'final' : 'interim'
+          const hit = matchAny(targetsRef.current, alt, mode) ?? (mode === 'interim' ? matchAny(targetsRef.current, alt, 'final') : null)
+          if (!hit) continue
+          keepRef.current = false
+          try {
+            rec.abort()
+          } catch {
+            /* ignore */
+          }
+          onMatchRef.current(hit)
+          return
+        }
+      }
+      if (!latestFinal) return
       const now = Date.now()
-      if (text === lastFinal && now - lastAt < 1200) return
-      lastFinal = text
+      if (latestText === lastFinal && now - lastAt < 1200) return
+      lastFinal = latestText
       lastAt = now
-      if (tokensOf(text).length === 0) return
-      onWrongRef.current(text)
+      if (tokensOf(latestText).length === 0) return
+      onWrongRef.current(latestText)
     }
     rec.onerror = (event) => {
-      if (event.error === 'aborted' || event.error === 'no-speech') return
-      if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-        blocked.current = true
+      const code = event.error
+      if (code === 'aborted' || code === 'no-speech') return
+      const next = asFault(code)
+      setFault(next)
+      if (FATAL.has(code)) {
+        blocked.current = code === 'not-allowed' || code === 'service-not-allowed'
         keepRef.current = false
-        setStatus('denied')
+        setStatus(code === 'not-allowed' || code === 'service-not-allowed' ? 'denied' : 'error')
         return
       }
       setStatus('error')
     }
     rec.onend = () => {
       if (!keepRef.current || recRef.current !== rec) return
-      restarts += 1
-      if (restarts > 30) {
-        keepRef.current = false
-        setStatus('error')
-        return
-      }
-      window.setTimeout(() => {
-        if (!keepRef.current || recRef.current !== rec) return
-        try {
-          rec.start()
-        } catch {
-          /* start can throw if it is already running */
-        }
-      }, 280)
+      window.setTimeout(kick, 280)
     }
-    try {
-      rec.start()
-      blocked.current = false
-      setStatus('listening')
-    } catch {
-      setStatus('error')
-    }
+    blocked.current = false
+    kick()
   }, [stop])
 
   useEffect(() => {
     if (!opts.active) {
       stop()
-      setStatus((current) => (current === 'denied' || current === 'unsupported' ? current : 'idle'))
+      setStatus((current) => (current === 'denied' || current === 'unsupported' || current === 'error' ? current : 'idle'))
       return
     }
     if (blocked.current) return
     arm()
     return () => stop()
-  }, [opts.active, opts.target, arm, stop])
+  }, [opts.active, targetKey, arm, stop])
 
   const retry = useCallback(() => {
     blocked.current = false
+    setFault(null)
     arm()
   }, [arm])
 
-  return { status, heard, retry }
+  return { status, heard, fault, retry }
 }

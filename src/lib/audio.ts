@@ -139,6 +139,32 @@ class Sfx {
     })
   }
 
+  munch() {
+    this.play((ctx, now) => {
+      noise(ctx, now, 0.07, 0.06)
+      noise(ctx, now + 0.1, 0.06, 0.045)
+      tone(ctx, 210, now, 0.08, 'triangle', 0.05)
+      tone(ctx, 160, now + 0.1, 0.08, 'triangle', 0.04)
+    })
+  }
+
+  burp() {
+    this.play((ctx, now) => {
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+      osc.type = 'sine'
+      osc.frequency.setValueAtTime(240, now)
+      osc.frequency.exponentialRampToValueAtTime(80, now + 0.32)
+      gain.gain.setValueAtTime(0.0001, now)
+      gain.gain.exponentialRampToValueAtTime(0.07, now + 0.03)
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34)
+      osc.connect(gain)
+      gain.connect(ctx.destination)
+      osc.start(now)
+      osc.stop(now + 0.36)
+    })
+  }
+
   victory() {
     this.play((ctx, now) => {
       const notes = [523, 659, 784, 1046, 784, 1318]

@@ -2,7 +2,10 @@ import { ICONS } from '../art/WordArt'
 import { PHRASES, WORDS, VOCAB } from '../data/words'
 import { STAGES, isStageUnlocked } from '../data/stages'
 import { HERO_MAX, initialBattle, reduceBattle, starsForHearts } from './battle'
-import { ALIASES, matchesWord } from './match'
+import { ALIASES, matchAny, matchesWord } from './match'
+import { applySpoken, emptyPet, stageOf, toggleEquip } from './pet'
+import { FOODS, OUTFITS } from '../data/pets'
+import { speechDiagnosis } from './speechGuide'
 import { rankVoice } from './speech'
 
 function assert(condition: boolean, message: string) {
@@ -182,6 +185,28 @@ function checkVoices() {
   assert(rankVoice({ name: 'Ting-Ting', lang: 'zh-CN' }) < 0, 'non-English voices stay unused')
 }
 
+function checkPet() {
+  for (const word of [...FOODS, ...OUTFITS]) assert(VOCAB.has(word), `${word} missing from the word bank`)
+  assert(matchAny(['apple', 'milk', 'cake'], 'I want cake', 'interim') === 'cake', 'any of the three foods should match')
+  assert(matchAny(['hat', 'star', 'red'], 'read', 'final') === 'red', 'a color alias should dress the pet')
+  let pet = emptyPet()
+  for (let i = 0; i < 5; i += 1) pet = applySpoken(pet, 'apple', 18)
+  assert(stageOf(pet.pets.crane.xp) === 1 && pet.eggs === 0, 'five bites stay a baby')
+  pet = applySpoken(pet, 'milk', 18)
+  assert(stageOf(pet.pets.crane.xp) === 2 && pet.eggs === 1, 'the sixth bite evolves and lays an egg')
+  pet = applySpoken(pet, 'cake', 18)
+  pet = applySpoken(pet, 'fish', 18)
+  assert(pet.pets.dragon.unlocked && pet.active === 'dragon', 'three magic words hatch the dragon')
+  pet = toggleEquip(pet, 'hat')
+  assert(pet.pets.dragon.equipped.includes('hat'), 'a hat can be worn')
+  pet = toggleEquip(pet, 'king')
+  assert(pet.pets.dragon.equipped.includes('king') && !pet.pets.dragon.equipped.includes('hat'), 'a crown replaces the hat')
+  const network = speechDiagnosis('network')
+  assert(!!network && network.hint.includes('Edge'), 'a network failure should mention Edge')
+  assert(speechDiagnosis(null) === null, 'a healthy mic has no banner')
+}
+
+checkPet()
 checkVoices()
 checkWords()
 checkAliases()
