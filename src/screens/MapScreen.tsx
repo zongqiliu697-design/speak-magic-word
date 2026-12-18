@@ -22,7 +22,7 @@ export function MapScreen() {
           </>
         }
       />
-      <p className="px-5 text-center text-lg">诸葛亮要走四章三国小故事。每一章里，一关一关往前走。</p>
+      <p className="px-5 text-center text-lg">诸葛亮要走四章三国小故事。每一章有八关，一关一关往前走。</p>
       <p className="mb-3 text-center font-bold">一共 {total} 颗星</p>
       <div className="relative mx-auto flex max-w-xl flex-col gap-4 px-4">
         <div className="absolute top-8 bottom-8 left-8 w-1 -translate-x-1/2 border-l-4 border-dashed border-[#4a3428]/25" />

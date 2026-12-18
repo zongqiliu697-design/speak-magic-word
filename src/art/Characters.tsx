@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { MonsterKind } from '../data/stages'
+import { MORE_ART } from './more'
 
 const INK = '#5c4638'
 
@@ -72,6 +73,7 @@ function FeatherFan({ fill }: { fill: string }) {
       {angles.map((angle) => (
         <g key={angle} transform={`rotate(${angle})`}>
           <path d="M0 0 C 14 -10 18 -40 2 -66 C -2 -68 -6 -64 -4 -58 C -16 -34 -12 -8 0 0 Z" fill={fill} stroke={INK} strokeWidth="1.5" />
+          <path d="M-1 -4 C 6 -14 8 -40 0 -58 C -4 -36 -6 -16 -1 -4 Z" fill="#fff" opacity="0.38" />
           <path d="M0 -2 Q 1 -34 0 -56" fill="none" stroke="#e4c98a" strokeWidth="1.2" />
         </g>
       ))}
@@ -93,6 +95,9 @@ export function Wizard({ mood = 'idle' }: { mood?: 'idle' | 'cast' | 'hurt' | 'w
       <path d="M64 150 C 40 196 50 228 70 236 H 130 C 150 228 160 196 136 150 C 122 166 110 174 100 174 C 90 174 78 166 64 150 Z" fill="url(#zhuge)" stroke={INK} strokeWidth="2.6" />
       <path d="M86 160 L 80 234 H 120 L 114 160 Z" fill="#c9efe4" />
       <path d="M90 176 Q 100 168 110 176 Q 104 184 100 196 Q 96 184 90 176 Z" fill="#fff" stroke="#1f8a78" strokeWidth="1.8" />
+      <path d="M72 198 q 8 -10 14 0 q 6 -8 12 0" fill="none" stroke="#7dcec0" strokeWidth="1.7" strokeLinecap="round" />
+      <path d="M112 208 q 7 -8 12 0 q 6 -8 11 0" fill="none" stroke="#7dcec0" strokeWidth="1.7" strokeLinecap="round" />
+      <path d="M76 214 q 6 -6 10 0 q 5 -6 9 0" fill="none" stroke="#e2c36a" strokeWidth="1.4" strokeLinecap="round" />
       <path d="M78 168 Q 100 158 122 168 Q 112 178 100 176 Q 88 178 78 168 Z" fill="#e25b55" stroke={INK} strokeWidth="2" />
       <circle cx="100" cy="171" r="3.2" fill="#e2c36a" stroke={INK} strokeWidth="1.3" />
       <ellipse cx="74" cy="232" rx="16" ry="7" fill="#2c2420" stroke={INK} strokeWidth="2" />
@@ -495,6 +500,7 @@ function Dragon({ down }: { down: boolean }) {
 }
 
 const ART: Record<MonsterKind, (down: boolean) => ReactNode> = {
+  ...(MORE_ART as Record<MonsterKind, (down: boolean) => ReactNode>),
   puff: (down) => <BookBoy down={down} />,
   cater: (down) => <Peach down={down} />,
   mudfrog: (down) => <Koi down={down} />,
